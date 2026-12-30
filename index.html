@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Multiverse Raiders — Alfa 0.0.35</title>
-<meta name="description" content="Multiverse Raiders Alfa 0.0.35: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
+<title>Multiverse Raiders — Alfa 0.0.36</title>
+<meta name="description" content="Multiverse Raiders Alfa 0.0.36: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#111b22;color:#fff;font:15px system-ui,sans-serif;text-shadow:0 1px 3px #000}
 canvas{display:block}div{position:fixed}
@@ -123,7 +123,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
 </head>
 <body>
 <canvas id="mini" width="132" height="148"></canvas><div id="mapaGrandeWrap"><div class="caixa"><div id="mapaGrandeTitulo">MAPA</div><canvas id="mapaGrande" width="624" height="672"></canvas><div id="mapaGrandeDica">Pressione M para fechar</div></div></div>
-<div id="placarWrap"><div class="caixa"><h2>PLACAR</h2><div id="placarTabela"></div></div></div><div id="fps">FPS --</div><div id="abateBanner"><div class="icone">☠</div><div class="titulo"></div><div class="sub"></div></div><div id="mira"></div><div id="evento"></div><div id="contagem"><div class="caixa"><div id="contagemTexto">Prepare-se</div><div id="contagemNumero">3</div></div></div><div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.35</div><div id="imunidade"></div><div id="dicas"></div><div id="legendaBase"></div><div id="hud"><span id="vida"></span><span id="municao"></span></div><div id="tela"></div><div id="morte"><div class="caixa"><div id="morteTitulo">VOCÊ MORREU</div><div id="morteTexto"></div></div></div>
+<div id="placarWrap"><div class="caixa"><h2>PLACAR</h2><div id="placarTabela"></div></div></div><div id="fps">FPS --</div><div id="abateBanner"><div class="icone">☠</div><div class="titulo"></div><div class="sub"></div></div><div id="mira"></div><div id="evento"></div><div id="contagem"><div class="caixa"><div id="contagemTexto">Prepare-se</div><div id="contagemNumero">3</div></div></div><div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.36</div><div id="imunidade"></div><div id="dicas"></div><div id="legendaBase"></div><div id="hud"><span id="vida"></span><span id="municao"></span></div><div id="tela"></div><div id="morte"><div class="caixa"><div id="morteTitulo">VOCÊ MORREU</div><div id="morteTexto"></div></div></div>
 <div id="controlesCelular">
   <div id="areaOlhar"></div>
   <div id="analogico"><div id="analogicoBotao"></div></div>
@@ -164,7 +164,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
 </div></div>
 <div id="menu"><div class="painel">
   <section id="telaPrincipal">
-    <div class="selo">ALFA 0.0.35 • FPS MOBA 3v3 E 5v5</div>
+    <div class="selo">ALFA 0.0.36 • FPS MOBA 3v3 E 5v5</div>
     <h1>Multiverse Raiders</h1>
     <p>Derrube uma torre inimiga para abrir o núcleo e destrua-o antes que façam o mesmo com você.</p>
     <div class="botoes">
@@ -184,7 +184,12 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
       <label style="text-align:left;font-weight:800">Seu nome
         <input id="onlineNome" maxlength="20" value="gomezx" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff44;background:#0b1118;color:#fff;font-size:17px;box-sizing:border-box">
       </label>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:700;text-align:left">
+        <input id="onlinePrivada" type="checkbox" style="width:22px;height:22px"> 🔒 Sala privada (só entra com o código)
+      </label>
       <button id="btnCriarSala">Criar sala</button>
+      <button id="btnListarSalas" class="secundario">📋 Ver salas abertas</button>
+      <div id="listaSalas" style="text-align:left;font-weight:700;line-height:1.8"></div>
       <label style="text-align:left;font-weight:800">Código da sala
         <input id="onlineCodigo" maxlength="6" placeholder="Ex.: K7QX" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff44;background:#0b1118;color:#fff;font-size:17px;text-transform:uppercase;box-sizing:border-box">
       </label>
@@ -1296,7 +1301,7 @@ function conectarOnline(codigo){
   $('btnCriarSala').disabled=true;$('btnEntrarSala').disabled=true;
   if(online.ws){online.ws.onclose=null;try{online.ws.close();}catch(e){}}
   const ws=new WebSocket(SERVIDOR_ONLINE);online.ws=ws;
-  ws.onopen=()=>enviarOnline({tipo:'entrar',sala:codigo,nome});
+  ws.onopen=()=>enviarOnline({tipo:'entrar',sala:codigo,nome,privada:!!($('onlinePrivada')&&$('onlinePrivada').checked)});
   ws.onerror=()=>statusOnline('Não consegui conectar. Confira a internet e tente de novo.');
   ws.onclose=()=>{
     online.conectado=false;online.jogadores.clear();
@@ -1607,6 +1612,29 @@ $('btnEntrarSala').onclick=()=>{
 };
 $('btnTimeAzulOnline').onclick=()=>{online.time=0;anunciarPresenca();};
 $('btnTimeVermelhoOnline').onclick=()=>{online.time=1;anunciarPresenca();};
+$('btnListarSalas').onclick=()=>{
+  const caixa=$('listaSalas');caixa.innerHTML='Buscando salas abertas...';
+  const ws=new WebSocket(SERVIDOR_ONLINE);
+  const limite=setTimeout(()=>{caixa.innerHTML='O servidor está acordando, tenta de novo em 1 minuto.';try{ws.close();}catch(e){}},20000);
+  ws.onopen=()=>ws.send(JSON.stringify({tipo:'listar'}));
+  ws.onmessage=ev=>{
+    let msg;try{msg=JSON.parse(ev.data);}catch(e){return;}
+    if(msg.tipo!=='listaSalas')return;
+    clearTimeout(limite);ws.close();
+    if(!msg.salas.length){caixa.innerHTML='Nenhuma sala aberta agora. Cria uma e chama a galera!';return;}
+    caixa.innerHTML=msg.salas.map(sala=>
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff22">'+
+      '<span>🌐 Sala <b>'+sala.codigo+'</b> • host '+sala.host+' • '+sala.jogadores+'/10</span>'+
+      '<button type="button" data-sala="'+sala.codigo+'" style="width:auto;padding:8px 16px">Entrar</button></div>'
+    ).join('');
+    caixa.querySelectorAll('button[data-sala]').forEach(botao=>botao.onclick=()=>{
+      if(online.conectado){statusOnline('Você já está na sala '+online.sala+'. Saia dela antes de entrar em outra.');return;}
+      $('onlineCodigo').value=botao.dataset.sala;
+      conectarOnline(botao.dataset.sala);
+    });
+  };
+  ws.onerror=()=>{clearTimeout(limite);caixa.innerHTML='Não consegui falar com o servidor. Tenta de novo.';};
+};
 $('btnSairSala').onclick=()=>{
   if(online.ws)online.ws.close();
 };
@@ -1835,7 +1863,7 @@ function hud(){
     $('morteTexto').textContent=(j.ultimoAssassino?'Eliminado por '+j.ultimoAssassino+' • ':'')+'Renascendo em '+Math.ceil(j.morto)+'s';
   }else morte.style.display='none';
 }
-window.__multiverseRaiders={versao:'0.0.35',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline};
+window.__multiverseRaiders={versao:'0.0.36',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline};
 let antes=performance.now(),framesFps=0,tempoFps=performance.now();
 r.setAnimationLoop(t=>{
   const dt=Math.max(0,Math.min(.05,(t-antes)/1000));antes=t;

@@ -33,7 +33,7 @@ function enviar(ws, obj) {
   if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(obj));
 }
 function transmitir(sala, obj, exceto) {
-  for (const cliente of sala) if (cliente !== exceto) enviar(cliente, obj);
+  for (const cliente of sala.clientes) if (cliente !== exceto) enviar(cliente, obj);
 }
 
 wss.on('connection', (ws) => {
@@ -45,18 +45,26 @@ wss.on('connection', (ws) => {
     let msg;
     try { msg = JSON.parse(dados); } catch { return; }
 
+    if (msg.tipo === 'listar') {
+      const abertas = [...salas.entries()]
+        .filter(([, sala]) => !sala.privada && sala.clientes.size > 0)
+        .map(([codigo, sala]) => ({ codigo, host: sala.hostNome, jogadores: sala.clientes.size }));
+      enviar(ws, { tipo: 'listaSalas', salas: abertas });
+      return;
+    }
+
     if (msg.tipo === 'entrar') {
       const codigo = String(msg.sala || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
       if (!codigo) return enviar(ws, { tipo: 'erro', texto: 'Código de sala inválido' });
-      if (!salas.has(codigo)) salas.set(codigo, new Set());
+      if (!salas.has(codigo)) salas.set(codigo, { clientes: new Set(), privada: !!msg.privada, hostNome: String(msg.nome || 'Jogador').slice(0, 20) });
       const sala = salas.get(codigo);
-      if (sala.size >= 10) return enviar(ws, { tipo: 'erro', texto: 'Sala cheia (máx. 10)' });
+      if (sala.clientes.size >= 10) return enviar(ws, { tipo: 'erro', texto: 'Sala cheia (máx. 10)' });
       ws.sala = codigo;
       ws.nome = String(msg.nome || 'Jogador').slice(0, 20);
-      sala.add(ws);
-      enviar(ws, { tipo: 'entrou', id: ws.id, sala: codigo, host: sala.size === 1, jogadores: sala.size });
-      transmitir(sala, { tipo: 'jogadorEntrou', id: ws.id, nome: ws.nome, jogadores: sala.size }, ws);
-      console.log(`[${codigo}] ${ws.nome} entrou (${sala.size} na sala)`);
+      sala.clientes.add(ws);
+      enviar(ws, { tipo: 'entrou', id: ws.id, sala: codigo, host: sala.clientes.size === 1, jogadores: sala.clientes.size, privada: sala.privada });
+      transmitir(sala, { tipo: 'jogadorEntrou', id: ws.id, nome: ws.nome, jogadores: sala.clientes.size }, ws);
+      console.log(`[${codigo}] ${ws.nome} entrou (${sala.clientes.size} na sala${sala.privada ? ', privada' : ''})`);
       return;
     }
 
@@ -67,9 +75,9 @@ wss.on('connection', (ws) => {
   ws.on('close', () => {
     if (!ws.sala || !salas.has(ws.sala)) return;
     const sala = salas.get(ws.sala);
-    sala.delete(ws);
-    transmitir(sala, { tipo: 'jogadorSaiu', id: ws.id, nome: ws.nome, jogadores: sala.size }, ws);
-    if (sala.size === 0) salas.delete(ws.sala);
+    sala.clientes.delete(ws);
+    transmitir(sala, { tipo: 'jogadorSaiu', id: ws.id, nome: ws.nome, jogadores: sala.clientes.size }, ws);
+    if (sala.clientes.size === 0) salas.delete(ws.sala);
   });
 });
 
