@@ -1,11 +1,12 @@
-// Multiverse Raiders — servidor de salas (relay WebSocket)
-// Cada sala tem um código de 4 letras. O primeiro jogador é o host;
-// o servidor só repassa mensagens entre os jogadores da mesma sala.
+// Multiverse Raiders — servidor de salas (relay WebSocket) + jogo no navegador
+// A página inicial serve o jogo; o WebSocket cuida das salas por código.
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 8080;
-const salas = new Map(); // codigo -> Set de clientes
+const salas = new Map();
 
 const servidor = http.createServer((req, res) => {
   if (req.url === '/health') {
@@ -13,8 +14,17 @@ const servidor = http.createServer((req, res) => {
     res.end(JSON.stringify({ ok: true, salas: salas.size }));
     return;
   }
-  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-  res.end('Multiverse Raiders — servidor online funcionando. Conecte pelo jogo.');
+  // Serve o jogo (index.html) para jogar direto pelo navegador
+  const arquivo = path.join(__dirname, 'index.html');
+  fs.readFile(arquivo, (erro, conteudo) => {
+    if (erro) {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Multiverse Raiders — servidor online funcionando. Conecte pelo jogo.');
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(conteudo);
+  });
 });
 
 const wss = new WebSocketServer({ server: servidor });
@@ -22,7 +32,6 @@ const wss = new WebSocketServer({ server: servidor });
 function enviar(ws, obj) {
   if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(obj));
 }
-
 function transmitir(sala, obj, exceto) {
   for (const cliente of sala) if (cliente !== exceto) enviar(cliente, obj);
 }
@@ -45,17 +54,14 @@ wss.on('connection', (ws) => {
       ws.sala = codigo;
       ws.nome = String(msg.nome || 'Jogador').slice(0, 20);
       sala.add(ws);
-      const host = sala.size === 1;
-      enviar(ws, { tipo: 'entrou', id: ws.id, sala: codigo, host, jogadores: sala.size });
+      enviar(ws, { tipo: 'entrou', id: ws.id, sala: codigo, host: sala.size === 1, jogadores: sala.size });
       transmitir(sala, { tipo: 'jogadorEntrou', id: ws.id, nome: ws.nome, jogadores: sala.size }, ws);
       console.log(`[${codigo}] ${ws.nome} entrou (${sala.size} na sala)`);
       return;
     }
 
     if (!ws.sala || !salas.has(ws.sala)) return;
-    const sala = salas.get(ws.sala);
-    // Repassa o estado/ações do jogador para os outros da sala
-    transmitir(sala, { ...msg, de: ws.id, nome: ws.nome }, ws);
+    transmitir(salas.get(ws.sala), { ...msg, de: ws.id, nome: ws.nome }, ws);
   });
 
   ws.on('close', () => {
@@ -63,12 +69,10 @@ wss.on('connection', (ws) => {
     const sala = salas.get(ws.sala);
     sala.delete(ws);
     transmitir(sala, { tipo: 'jogadorSaiu', id: ws.id, nome: ws.nome, jogadores: sala.size }, ws);
-    console.log(`[${ws.sala}] ${ws.nome} saiu (${sala.size} na sala)`);
     if (sala.size === 0) salas.delete(ws.sala);
   });
 });
 
-// Mantém conexões vivas (heartbeat)
 setInterval(() => {
   for (const ws of wss.clients) if (ws.readyState === ws.OPEN) ws.ping();
 }, 25000);
