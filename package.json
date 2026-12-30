@@ -1,0 +1,10 @@
+{
+  "name": "multiverse-raiders-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Servidor online do Multiverse Raiders (salas por código via WebSocket)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "^8.18.0" },
+  "engines": { "node": ">=18" }
+}
