@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Multiverse Raiders — Alfa 0.0.39</title>
-<meta name="description" content="Multiverse Raiders Alfa 0.0.39: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
+<title>Multiverse Raiders — Alfa 0.0.40</title>
+<meta name="description" content="Multiverse Raiders Alfa 0.0.40: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#111b22;color:#fff;font:15px system-ui,sans-serif;text-shadow:0 1px 3px #000}
 canvas{display:block}div{position:fixed}
@@ -127,7 +127,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
   <span id="onlineTotal" style="background:#101820d9;border:1px solid #ffffff33;border-radius:999px;padding:7px 13px;font-weight:800">🌐 -- online</span>
   <button id="btnCelularCanto" type="button" style="width:auto;padding:7px 13px;border-radius:999px;font-size:14px">📱 Celular: Desligado</button>
 </div>
-<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.39</div><div id="imunidade"></div><div id="dicas"></div><div id="legendaBase"></div><div id="hud"><span id="vida"></span><span id="municao"></span></div><div id="tela"></div><div id="morte"><div class="caixa"><div id="morteTitulo">VOCÊ MORREU</div><div id="morteTexto"></div></div></div>
+<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.40</div><div id="imunidade"></div><div id="dicas"></div><div id="legendaBase"></div><div id="hud"><span id="vida"></span><span id="municao"></span></div><div id="tela"></div><div id="morte"><div class="caixa"><div id="morteTitulo">VOCÊ MORREU</div><div id="morteTexto"></div></div></div>
 <div id="controlesCelular">
   <div id="areaOlhar"></div>
   <div id="analogico"><div id="analogicoBotao"></div></div>
@@ -168,14 +168,13 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
 </div></div>
 <div id="menu"><div class="painel">
   <section id="telaPrincipal">
-    <div class="selo">ALFA 0.0.39 • FPS MOBA 3v3 E 5v5</div>
+    <div class="selo">ALFA 0.0.40 • FPS MOBA 3v3 E 5v5</div>
     <h1>Multiverse Raiders</h1>
     <p id="onlineTotalMenu" style="font-size:19px;font-weight:900;color:#8fe3a8;margin:4px 0 0">🌐 -- players online</p>
     <p>Derrube uma torre inimiga para abrir o núcleo e destrua-o antes que façam o mesmo com você.</p>
     <div class="botoes">
       <button id="btnJogar">Jogar</button>
       <button id="btnOnline" class="secundario">🌐 Jogar online (teste)</button>
-      <button id="btnModoCelular" class="secundario">📱 Modo celular: Desligado</button>
       <button id="btnTelaCheia" class="secundario">Tela cheia + Ctrl liberado</button>
       <button id="btnConfig" class="secundario">Configurações</button>
     </div>
@@ -1232,7 +1231,6 @@ const celular={x:0,y:0,atirando:false,agachado:false,pulando:false};
 function atualizarModoCelular(){
   document.body.classList.toggle('celular',config.modoCelular);
   const escalaArma=config.modoCelular?.72:1;arma.scale.set(escalaArma,escalaArma,escalaArma);faca.scale.set(escalaArma,escalaArma,escalaArma);fuzil.scale.set(escalaArma,escalaArma,escalaArma);
-  $('btnModoCelular').textContent='📱 Modo celular: '+(config.modoCelular?'Ligado':'Desligado');
   const canto=$('btnCelularCanto');if(canto)canto.textContent='📱 Celular: '+(config.modoCelular?'Ligado':'Desligado');
   $('btnAgacharCelular').classList.toggle('ligado',celular.agachado);
   $('btnArmaCelular').textContent=naFaca?ARMAS[armaAtual].nome.toUpperCase():'FACA';
@@ -1629,7 +1627,6 @@ document.addEventListener('fullscreenchange',()=>{
 });
 $('btnTelaCheia').onclick=ativarTelaCheia;
 function alternarModoCelular(){config.modoCelular=!config.modoCelular;celular.x=0;celular.y=0;celular.atirando=false;celular.agachado=false;salvarConfig();atualizarModoCelular();atualizarResumo();}
-$('btnModoCelular').onclick=alternarModoCelular;
 $('btnCelularCanto').onclick=alternarModoCelular;
 $('btnJogar').onclick=()=>mostrarTela('modos');
 $('btnOnline').onclick=()=>mostrarTela('online');
@@ -1797,7 +1794,20 @@ addEventListener('pointermove',e=>{
     const fim=e=>{e.preventDefault();desligar&&desligar();};
     b.addEventListener('pointerup',fim);b.addEventListener('pointercancel',fim);
   };
-  segurar('btnAtirarCelular',()=>{celular.atirando=true;atirar();},()=>celular.atirando=false);
+  {
+    const b=$('btnAtirarCelular');let toqueTiro=null,ultimoTiro=null;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.setPointerCapture(e.pointerId);toqueTiro=e.pointerId;ultimoTiro={x:e.clientX,y:e.clientY};celular.atirando=true;atirar();});
+    b.addEventListener('pointermove',e=>{
+      if(e.pointerId!==toqueTiro||!ultimoTiro||!(ativo||emContagem))return;
+      e.preventDefault();
+      const giro=.0042*config.sensibilidade,sinalY=config.inverterY?1:-1;
+      j.yaw-=(e.clientX-ultimoTiro.x)*giro;
+      j.pitch=Math.max(-1.5,Math.min(1.5,j.pitch+sinalY*(e.clientY-ultimoTiro.y)*giro));
+      ultimoTiro={x:e.clientX,y:e.clientY};
+    });
+    const fimTiro=e=>{if(e.pointerId===toqueTiro){toqueTiro=null;ultimoTiro=null;celular.atirando=false;}};
+    b.addEventListener('pointerup',fimTiro);b.addEventListener('pointercancel',fimTiro);
+  }
   segurar('btnPularCelular',()=>celular.pulando=true,()=>celular.pulando=false);
   segurar('btnAgacharCelular',()=>{celular.agachado=!celular.agachado;atualizarModoCelular();});
   segurar('btnArmaCelular',()=>naFaca?trocar(false,armaAtual):trocar(true));
@@ -1900,7 +1910,7 @@ function hud(){
     $('morteTexto').textContent=(j.ultimoAssassino?'Eliminado por '+j.ultimoAssassino+' • ':'')+'Renascendo em '+Math.ceil(j.morto)+'s';
   }else morte.style.display='none';
 }
-window.__multiverseRaiders={versao:'0.0.39',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline};
+window.__multiverseRaiders={versao:'0.0.40',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline};
 let antes=performance.now(),framesFps=0,tempoFps=performance.now();
 r.setAnimationLoop(t=>{
   const dt=Math.max(0,Math.min(.05,(t-antes)/1000));antes=t;
