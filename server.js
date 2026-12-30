@@ -36,8 +36,14 @@ function transmitir(sala, obj, exceto) {
   for (const cliente of sala.clientes) if (cliente !== exceto) enviar(cliente, obj);
 }
 
+function avisarOnlineTotal() {
+  const total = wss.clients.size;
+  for (const cliente of wss.clients) enviar(cliente, { tipo: 'onlineTotal', total });
+}
+
 wss.on('connection', (ws) => {
   ws.sala = null;
+  avisarOnlineTotal();
   ws.id = Math.random().toString(36).slice(2, 9);
   ws.nome = 'Jogador';
 
@@ -73,6 +79,7 @@ wss.on('connection', (ws) => {
   });
 
   ws.on('close', () => {
+    avisarOnlineTotal();
     if (!ws.sala || !salas.has(ws.sala)) return;
     const sala = salas.get(ws.sala);
     sala.clientes.delete(ws);
