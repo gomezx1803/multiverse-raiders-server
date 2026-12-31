@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Multiverse Raiders — Alfa 0.0.42</title>
-<meta name="description" content="Multiverse Raiders Alfa 0.0.42: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
+<title>Multiverse Raiders — Alfa 0.0.43</title>
+<meta name="description" content="Multiverse Raiders Alfa 0.0.43: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#111b22;color:#fff;font:15px system-ui,sans-serif;text-shadow:0 1px 3px #000}
 canvas{display:block}div{position:fixed}
@@ -123,11 +123,11 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
 </head>
 <body>
 <canvas id="mini" width="132" height="148"></canvas><div id="mapaGrandeWrap"><div class="caixa"><div id="mapaGrandeTitulo">MAPA</div><canvas id="mapaGrande" width="624" height="672"></canvas><div id="mapaGrandeDica">Pressione M para fechar</div></div></div>
-<div id="placarWrap"><div class="caixa"><h2>PLACAR</h2><div id="placarTabela"></div></div></div><div id="fps">FPS --</div><div id="abateBanner"><div class="icone">☠</div><div class="titulo"></div><div class="sub"></div></div><div id="mira"></div><div id="evento"></div><div id="contagem"><div class="caixa"><div id="contagemTexto">Prepare-se</div><div id="contagemNumero">3</div></div></div><div id="cantoOnline" style="position:fixed;top:12px;left:12px;z-index:30;display:flex;gap:8px;align-items:center">
+<div id="placarWrap"><div class="caixa"><h2>PLACAR</h2><div id="placarTabela"></div></div></div><div id="fps">FPS --</div><div id="cronometro" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:6;font:800 26px system-ui;color:#fff;text-shadow:0 2px 8px #000;display:none">6:00</div><div id="abateBanner"><div class="icone">☠</div><div class="titulo"></div><div class="sub"></div></div><div id="mira"></div><div id="evento"></div><div id="contagem"><div class="caixa"><div id="contagemTexto">Prepare-se</div><div id="contagemNumero">3</div></div></div><div id="cantoOnline" style="position:fixed;top:12px;left:12px;z-index:30;display:flex;gap:8px;align-items:center">
   <span id="onlineTotal" style="background:#101820d9;border:1px solid #ffffff33;border-radius:999px;padding:7px 13px;font-weight:800">🌐 -- online</span>
   <button id="btnCelularCanto" type="button" style="width:auto;padding:7px 13px;border-radius:999px;font-size:14px">📱 Celular: Desligado</button>
 </div>
-<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.42</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
+<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.43</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
   <div id="chatPartidaMensagens" style="max-height:120px;overflow:auto;background:#0b1118aa;border-radius:10px;padding:8px 11px;line-height:1.55;font-size:14px"></div>
   <input id="chatPartidaTexto" maxlength="140" placeholder="Enter envia • Esc fecha" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid #ffffff44;background:#0b1118;color:#fff;box-sizing:border-box;display:none">
 </div>
@@ -172,7 +172,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
 </div></div>
 <div id="menu"><div class="painel">
   <section id="telaPrincipal">
-    <div class="selo">ALFA 0.0.42 • FPS MOBA 3v3 E 5v5</div>
+    <div class="selo">ALFA 0.0.43 • FPS MOBA 3v3 E 5v5</div>
     <h1>Multiverse Raiders</h1>
     <p id="onlineTotalMenu" style="font-size:19px;font-weight:900;color:#8fe3a8;margin:4px 0 0">🌐 -- players online</p>
     <p>Derrube uma torre inimiga para abrir o núcleo e destrua-o antes que façam o mesmo com você.</p>
@@ -427,7 +427,7 @@ function pintar(w,d,cor,x,z,y){
   m.rotation.x=-Math.PI/2;m.position.set(x,y,z);mapaGrupo.add(m);return m;
 }
 const COR=[0x2f7de1,0xc0283a];// 0 = seu time, 1 = inimigo
-let torres=[];let bandeiras=[];const campos=new Map();let tempoJogo=0,eventoAte=0;
+let torres=[];let bandeiras=[];const campos=new Map();let tempoJogo=0,eventoAte=0,prorrogacao=false;
 function torre(time,x,z,nucleo,rota){
   const g=new THREE.Group();g.position.set(x,0,z);cena.add(g);
   const matTime=new THREE.MeshLambertMaterial({color:COR[time]});
@@ -888,12 +888,60 @@ function atualizarFim(dt){
     f.mostrou=true;
     for(const p of f.particulas)cena.remove(p.m);
     cena.remove(f.onda);
-    const {mvp,html}=montarTabela(true);
-    $('tituloFim').textContent=f.vitoria?'Vitória!':'Derrota';
+    const {mvp,segundoMvp,html}=montarTabela(true);
+    $('tituloFim').textContent=f.empate?'Empate!':f.vitoria?'Vitória!':'Derrota';
     $('textoFim').textContent='Abates: '+j.abates+' | Mortes: '+j.mortes+' | Moedas: '+moedas;
-    $('mvpFim').textContent='👑 MVP da partida: '+mvp.nome+' ('+Math.round(pontuacaoMvp(mvp))+' pts)';
+    $('mvpFim').textContent='👑 MVP da partida: '+mvp.nome+' ('+Math.round(pontuacaoMvp(mvp))+' pts)'+(segundoMvp?'  •  🥈 Segundo MVP: '+segundoMvp.nome+' ('+Math.round(pontuacaoMvp(segundoMvp))+' pts)':'');
     $('estatisticasFim').innerHTML=html;
     mostrarTela('fim');
+  }
+}
+const tempoLimite=()=>modoAtual===3?360:600;
+const tempoProrrogacao=()=>modoAtual===3?60:120;
+function placarTempo(){
+  const derrubadas=[0,1].map(time=>torres.filter(t=>t.time!==time&&!t.nucleo&&t.hp<=0).length);
+  const dano=[0,1].map(time=>unidades.filter(u=>u.time===time).reduce((a,u)=>a+(u.danoTorres||0),0)+
+    (online.conectado?[...online.remotos.values()].filter(r=>r.time===time).reduce((a,r)=>a+(r.danoTorres||0),0):0));
+  return {derrubadas,dano};
+}
+function vencedorTempo(){
+  const {derrubadas,dano}=placarTempo();
+  if(derrubadas[0]!==derrubadas[1])return derrubadas[0]>derrubadas[1]?0:1;
+  if(Math.round(dano[0])!==Math.round(dano[1]))return dano[0]>dano[1]?0:1;
+  return null;
+}
+function iniciarFimTempo(vencedor){
+  if(fim)return;
+  const nucleoPerdedor=torres.find(t=>t.nucleo&&t.time===(vencedor===null?1-j.time:1-vencedor));
+  iniciarFim(nucleoPerdedor);
+  const banner=$('abateBanner');
+  if(vencedor===null){
+    fimSequencia.vitoria=false;fimSequencia.empate=true;
+    banner.querySelector('.icone').textContent='🤝';
+    banner.querySelector('.titulo').textContent='EMPATE!';
+    banner.querySelector('.sub').textContent='Mesmas torres e mesmo dano em torres';
+  }else{
+    const {derrubadas,dano}=placarTempo();
+    banner.querySelector('.sub').textContent='Tempo esgotado • Torres '+derrubadas[vencedor]+'x'+derrubadas[1-vencedor]+' • Dano em torres '+Math.round(dano[vencedor])+'x'+Math.round(dano[1-vencedor]);
+  }
+  if(online.conectado&&online.host)enviarOnline({tipo:'fimTempo',vencedor});
+}
+function checarRelogio(){
+  if(!ativo||fim)return;
+  const limite=tempoLimite()+(prorrogacao?tempoProrrogacao():0);
+  const resto=Math.max(0,limite-tempoJogo);
+  const el=$('cronometro');el.style.display='block';
+  el.textContent=(prorrogacao?'⏱ PRORROGAÇÃO ':'')+Math.floor(resto/60)+':'+String(Math.floor(resto%60)).padStart(2,'0');
+  el.style.color=resto<=30?'#ff5a5a':'#fff';
+  if(online.conectado&&!online.host)return; // convidado segue o relógio do host
+  if(resto<=0){
+    const vencedor=vencedorTempo();
+    if(vencedor===null&&!prorrogacao){
+      prorrogacao=true;
+      evento('⏱ EMPATE! Prorrogação de '+(modoAtual===3?'1 min':'2 min')+' — quem derrubar torre ou der mais dano nela ganha');
+      som(.8,.7,900);
+      if(online.conectado&&online.host)enviarOnline({tipo:'prorrogacao'});
+    }else iniciarFimTempo(vencedor);
   }
 }
 function danoTorre(t,dano,atacante){
@@ -1011,14 +1059,14 @@ function pontoCobertura(u,ameaca){
   }
   return melhor;
 }
-const balas=[],GRAVIDADE_BALA=3.2;
+const balas=[],GRAVIDADE_BALA=1.1;
 function dispararBala(atirador,origem,direcao,velocidade,danoBase,opcoes={}){
   const norma=Math.hypot(direcao.x,direcao.y,direcao.z)||1;
   const mesh=new THREE.Mesh(new THREE.SphereGeometry(.065,8,6),
     new THREE.MeshBasicMaterial({color:opcoes.cor??0xffd35a}));
   mesh.position.set(origem.x,origem.y,origem.z);cena.add(mesh);
   balas.push({atirador,x:origem.x,y:origem.y,z:origem.z,
-    vx:direcao.x/norma*velocidade,vy:direcao.y/norma*velocidade,vz:direcao.z/norma*velocidade,
+    vx:direcao.x/norma*velocidade,vy:direcao.y/norma*velocidade+velocidade*.003,vz:direcao.z/norma*velocidade,
     danoBase,distancia:0,vida:2.5,mesh,headshot:!!opcoes.headshot,torre:!!opcoes.torre,arma:opcoes.arma||null});
 }
 function balasPasso(dt){
@@ -1097,19 +1145,19 @@ function comprarBot(u){
 function atirarBot(u,alvo,dt,dist){
   if(u.recarregaBot>0||u.pausaTiro>0||u.cd>0)return;
   if(u.penteBot<=0){u.recarregaBot=1.45;u.rajada=0;return;}
-  u.cd=u.armaBot==='m4'?.115:.17;u.penteBot--;u.rajada++;
+  u.cd=u.armaBot==='m4'?.16:.24;u.penteBot--;u.rajada++;
   som(.2,volume(u,.32),1500);
   const velocidadeAlvo=Math.hypot(alvo.vx||0,alvo.vz||0);
   let chance=u.perfil.precisao-dist*.02-velocidadeAlvo*.032+Math.min(.05,u.mira*.02);
   if(u.estado==='recuar')chance-=.08;
   chance=Math.max(.08,Math.min(.5,chance));
   const acertou=Math.random()<chance;
-  const velocidade=u.armaBot==='m4'?190:145,tempoVoo=dist/velocidade;
+  const velocidade=u.armaBot==='m4'?360:260,tempoVoo=dist/velocidade;
   const sprayBot=Math.max(0,u.rajada-2)*.34;
   const desvio=(acertou?(Math.random()-.5)*.35:(Math.random()-.5)*2.3)+(Math.random()-.5)*sprayBot;
   dispararBala(u,{x:u.x,y:1.35,z:u.z},
     {x:alvo.x+desvio-u.x,y:(alvo.y+1.15-.55*(alvo.agachado||0))+.5*GRAVIDADE_BALA*tempoVoo*tempoVoo-1.35,z:alvo.z+desvio-u.z},
-    u.armaBot==='m4'?190:145,25,{cor:COR[u.time],arma:u.armaBot});
+    u.armaBot==='m4'?360:260,25,{cor:COR[u.time],arma:u.armaBot});
   if(u.penteBot<=0)u.recarregaBot=1.45;
   else if(u.rajada>=3+(u.perfil.nome==='agressivo'?2:1)){
     u.rajada=0;u.pausaTiro=.7+Math.random()*.55; // pausa entre rajadas: dá janela pra responder
@@ -1268,8 +1316,8 @@ caixa(.085,.085,.12,0xc68e6a,.01,-.14,.14,fuzil);
 caixa(.1,.1,.4,0x3d4a35,.03,-.24,.36,fuzil);
 const claraoFuzil=caixa(.07,.07,.07,0xffd35a,0,.015,-.66,fuzil);
 const ARMAS={
-  glock:{nome:'Glock',dano:25,cadencia:.15,penteMax:20,recarga:1.5,velocidade:190,recuo:.012},
-  m4:{nome:'M4A1',dano:32,cadencia:.115,penteMax:30,recarga:1.9,velocidade:235,recuo:.008}
+  glock:{nome:'Glock',dano:25,cadencia:.24,penteMax:20,recarga:1.5,velocidade:320,recuo:.012},
+  m4:{nome:'M4A1',dano:32,cadencia:.16,penteMax:30,recarga:1.9,velocidade:430,recuo:.008}
 };
 let pente=20,recarga=0,espera=0,coice=0,golpe=0,naFaca=false,recuoPendente=0,ultimoTiro=-99,mouseSegurando=false;
 let armaAtual='glock',temM4=false,moedas=25,lojaAberta=false,tirosSeguidos=0,portalJogador=0;
@@ -1291,6 +1339,14 @@ function trocar(f,qual){
   faca.visible=naFaca;arma.visible=!naFaca&&armaAtual==='glock';fuzil.visible=!naFaca&&armaAtual==='m4';
   if(typeof atualizarModoCelular==='function')atualizarModoCelular();
 }
+addEventListener('wheel',e=>{
+  if(!ativo||j.morto||lojaAberta)return;
+  const ordem=temM4?['glock','m4','faca']:['glock','faca'];
+  const atual=naFaca?'faca':armaAtual;
+  let i=ordem.indexOf(atual)+(e.deltaY>0?1:-1);
+  i=(i+ordem.length)%ordem.length;
+  if(ordem[i]==='faca')trocar(true);else trocar(false,ordem[i]);
+},{passive:true});
 function ganharMoedas(qtd,motivo){
   moedas+=qtd;
   if(motivo)evento('+'+qtd+' moedas • '+motivo+' • Total: '+moedas);
@@ -1303,7 +1359,7 @@ function atirar(){
   if(naFaca){espera=.55;golpe=.25;som(.12,.25,1800);}else{pente--;pentes[armaAtual]=pente;espera=ARMAS[armaAtual].cadencia;som(.25,.5,armaAtual==='m4'?1900:2500);for(const o of unidades)if(o.time!==j.time&&!o.morto&&Math.hypot(o.x-j.x,o.z-j.z)<17){o.ultimoVisto={x:j.x,z:j.z};o.memoria=Math.max(o.memoria,2.4);}}
   if(tempoJogo-ultimoTiro>.38)tirosSeguidos=0;
   const dispersaoSpray=naFaca?0:Math.min(armaAtual==='m4'?.1:.045,Math.max(0,tirosSeguidos-2)*(armaAtual==='m4'?.014:.008));
-  const erro=(naFaca?0:j.y>0?.08:(teclas.frente||teclas.esquerda||teclas.tras||teclas.direita)?(j.agachado>.5?.016:.025):(j.agachado>.5?.002:.004)+coice*.02)+dispersaoSpray;
+  const erro=(naFaca?0:j.y>0?.17:(teclas.frente||teclas.esquerda||teclas.tras||teclas.direita)?(j.agachado>.5?.032:.058):(j.agachado>.5?.002:.004)+coice*.02)+dispersaoSpray;
   if(!naFaca)tirosSeguidos++;
   const v=new THREE.Vector3((Math.random()-.5)*erro,(Math.random()-.5)*erro,-1).applyEuler(new THREE.Euler(j.pitch,j.yaw,0,'YXZ')).normalize();
   if(!naFaca){coice=Math.min(1,coice+.5);const sobe=Math.min(ARMAS[armaAtual].recuo,1.5-j.pitch);j.pitch+=sobe;recuoPendente+=sobe;ultimoTiro=tempoJogo;}
@@ -1413,6 +1469,8 @@ function conectarOnline(codigo){
       if(!online.host&&msg.modo){online.modo=msg.modo;}
       desenharSala();
     }
+    else if(msg.tipo==='prorrogacao'){prorrogacao=true;evento('⏱ EMPATE! Prorrogação — quem derrubar torre ou der mais dano nela ganha');}
+    else if(msg.tipo==='fimTempo')iniciarFimTempo(msg.vencedor);
     else if(msg.tipo==='chat')mostrarChat(msg.nome||'Jogador',msg.texto||'');
     else if(msg.tipo==='danoTorre'&&online.host){
       const t=torres[msg.indice],r=online.remotos.get(msg.de);
@@ -1450,6 +1508,8 @@ function atualizarRemoto(msg){
   r.vx=msg.vx||0;r.vz=msg.vz||0;r.agachadoAlvo=msg.agachado||0;r.agachado=(r.agachado||0)+((msg.agachado||0)-(r.agachado||0))*.5;r.abates=msg.abates||0;r.mortes=msg.mortes||0;r.dano=msg.dano||0;r.torresDestruidas=msg.torresDestruidas||0;r.danoTorres=msg.danoTorres||0;
 }
 function aplicarMundo(msg){
+  if(typeof msg.tempoJogo==='number')tempoJogo=msg.tempoJogo;
+  prorrogacao=!!msg.prorrogacao;
   (msg.torres||[]).forEach((hp,i)=>{
     const t=torres[i];if(!t)return;
     t.hp=hp;t.g.visible=hp>0;
@@ -1478,7 +1538,7 @@ function passoOnline(dt){
   online.ultimoMundo-=dt;
   if(ativo&&online.host&&online.ultimoMundo<=0){
     online.ultimoMundo=.15;
-    enviarOnline({tipo:'mundo',
+    enviarOnline({tipo:'mundo',tempoJogo,prorrogacao,
       torres:torres.map(t=>Math.max(0,Math.round(t.hp))),
       bots:unidades.filter(u=>!u.eu).map(u=>({x:u.x,z:u.z,y:u.y||0,yaw:u.yaw,hp:Math.ceil(u.hp),morto:u.morto>0,agachado:u.agachado||0,abates:u.abates,mortes:u.mortes,dano:Math.round(u.dano||0)}))});
   }
@@ -1638,7 +1698,7 @@ function renderizarControles(){
 }
 function prepararPartida(timeJogador,modo=modoSelecionado){
   modoAtual=modo;modoSelecionado=modo;construirMapa(modo);
-  tempoJogo=0;eventoAte=0;sequenciaAbates=0;fimSequencia=null;campos.clear();
+  tempoJogo=0;eventoAte=0;prorrogacao=false;sequenciaAbates=0;fimSequencia=null;campos.clear();
   for(const [linha] of tiros)cena.remove(linha);tiros.length=0;for(const b of balas)cena.remove(b.mesh);balas.length=0;
   j.time=timeJogador;pintarRoupa(j);j.rota=1;j.nome='Você';j.spawnX=0;j.abates=0;j.mortes=0;j.dano=0;j.torresDestruidas=0;j.danoTorres=0;j.comando='livre';j.objetivoAtual=null;
   const aliados=todosBots.slice(0,modo-1),inimigos=todosBots.slice(4,4+modo);
@@ -1954,7 +2014,7 @@ function passo(dt){
       }
     }
   }
-  tempoJogo+=dt;
+  tempoJogo+=dt;checarRelogio();
   if(tempoJogo>eventoAte)$('evento').style.opacity=0;
   for(const u of unidades){
     u.vx=dt?(u.x-u.px)/dt:0;u.vz=dt?(u.z-u.pz)/dt:0;u.px=u.x;u.pz=u.z;animarHumano(u,dt);
@@ -1993,14 +2053,14 @@ function passo(dt){
 }
 function pontuacaoMvp(u){return u.abates*100+(u.dano||0)+(u.danoTorres||0)*.5+(u.torresDestruidas||0)*150-u.mortes*25;}
 function montarTabela(comMvp=false){
-  const mvp=comMvp?unidades.slice().sort((a,b)=>pontuacaoMvp(b)-pontuacaoMvp(a))[0]:null;
+  const ordenados=comMvp?unidades.slice().sort((a,b)=>pontuacaoMvp(b)-pontuacaoMvp(a)):[];const mvp=ordenados[0]||null,segundoMvp=ordenados[1]||null;
   const linha=u=>'<tr class="'+(u.eu?'eu ':'')+(mvp===u?'mvp':'')+'"><td>'+(mvp===u?'👑 ':'')+u.nome+'</td><td>'+u.abates+'</td><td>'+u.mortes+'</td><td>'+Math.round(u.dano||0)+'</td><td>'+(u.torresDestruidas||0)+'</td><td>'+Math.round(u.danoTorres||0)+'</td></tr>';
   const remotosOnline=online.conectado?[...online.remotos.values()].map(r=>({nome:'🌐 '+r.nome,time:r.time,abates:r.abates||0,mortes:r.mortes||0,dano:r.dano||0,torresDestruidas:r.torresDestruidas||0,danoTorres:r.danoTorres||0})):[];
   const euOnline=online.conectado?{...j,nome:'🌐 '+nomeOnline()}:null;
   const secao=time=>'<tr class="timeTitulo"><td colspan="6" class="'+(time?'vermelho':'azul')+'">'+(time===j.time?'SEU TIME':'TIME INIMIGO')+' • '+(time?'VERMELHO':'AZUL')+'</td></tr>'+
     unidades.filter(u=>u.time===time&&!(online.conectado&&u.eu)).concat(remotosOnline.filter(r=>r.time===time),euOnline&&euOnline.time===time?[euOnline]:[])
       .slice().sort((a,b)=>pontuacaoMvp(b)-pontuacaoMvp(a)).map(linha).join('');
-  return {mvp,html:'<table><thead><tr><th>Jogador</th><th>Kills</th><th>Mortes</th><th>Dano</th><th>Torres destruídas</th><th>Dano em torres</th></tr></thead><tbody>'+secao(j.time)+secao(1-j.time)+'</tbody></table>'};
+  return {mvp,segundoMvp,html:'<table><thead><tr><th>Jogador</th><th>Kills</th><th>Mortes</th><th>Dano</th><th>Torres destruídas</th><th>Dano em torres</th></tr></thead><tbody>'+secao(j.time)+secao(1-j.time)+'</tbody></table>'};
 }
 const mc=$('mini').getContext('2d'),mx=x=>(x-X0)*escalaMini,mz=z=>(z-Z0)*escalaMini;
 function hud(){
@@ -2033,7 +2093,7 @@ function hud(){
     $('morteTexto').textContent=(j.ultimoAssassino?'Eliminado por '+j.ultimoAssassino+' • ':'')+'Renascendo em '+Math.ceil(j.morto)+'s';
   }else morte.style.display='none';
 }
-window.__multiverseRaiders={versao:'0.0.42',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline};
+window.__multiverseRaiders={versao:'0.0.43',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline,tempoLimite,tempoProrrogacao,vencedorTempo,placarTempo,checarRelogio,get tempoJogo(){return tempoJogo},set tempoJogo(v){tempoJogo=v},get prorrogacao(){return prorrogacao}};
 let antes=performance.now(),framesFps=0,tempoFps=performance.now();
 r.setAnimationLoop(t=>{
   const dt=Math.max(0,Math.min(.05,(t-antes)/1000));antes=t;
