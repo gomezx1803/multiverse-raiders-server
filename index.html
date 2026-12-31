@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Multiverse Raiders — Alfa 0.0.48</title>
-<meta name="description" content="Multiverse Raiders Alfa 0.0.48: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
+<title>Multiverse Raiders — Alfa 0.0.49</title>
+<meta name="description" content="Multiverse Raiders Alfa 0.0.49: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#111b22;color:#fff;font:15px system-ui,sans-serif;text-shadow:0 1px 3px #000}
 canvas{display:block}div{position:fixed}
@@ -127,7 +127,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
   <span id="onlineTotal" style="background:#101820d9;border:1px solid #ffffff33;border-radius:999px;padding:7px 13px;font-weight:800">🌐 -- online</span>
   <button id="btnCelularCanto" type="button" style="width:auto;padding:7px 13px;border-radius:999px;font-size:14px">📱 Celular: Desligado</button>
 </div>
-<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.48</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
+<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.49</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
   <div id="chatPartidaMensagens" style="max-height:120px;overflow:auto;background:#0b1118aa;border-radius:10px;padding:8px 11px;line-height:1.55;font-size:14px"></div>
   <input id="chatPartidaTexto" maxlength="140" placeholder="Enter envia • Esc fecha" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid #ffffff44;background:#0b1118;color:#fff;box-sizing:border-box;display:none">
 </div>
@@ -172,7 +172,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
 </div></div>
 <div id="menu"><div class="painel">
   <section id="telaPrincipal">
-    <div class="selo">ALFA 0.0.48 • FPS MOBA 3v3 E 5v5</div>
+    <div class="selo">ALFA 0.0.49 • FPS MOBA 3v3 E 5v5</div>
     <h1 id="tituloJogo">Multiverse Raiders</h1>
     <p id="onlineTotalMenu" style="font-size:19px;font-weight:900;color:#8fe3a8;margin:4px 0 0">🌐 -- players online</p>
     <p>Derrube uma torre inimiga para abrir o núcleo e destrua-o antes que façam o mesmo com você.</p>
@@ -3972,7 +3972,7 @@ function nomeTecla(codigo){
 }
 const cena=new THREE.Scene();cena.background=new THREE.Color(0x8fb8d0);
 const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,200);cam.rotation.order='YXZ';
-const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(innerWidth,innerHeight);r.autoClear=false;
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(innerWidth,innerHeight);r.autoClear=false;
 document.body.prepend(r.domElement);
 cena.add(new THREE.HemisphereLight(0xffffff,0x555555,.85));
 const sol=new THREE.DirectionalLight(0xffffff,.45);sol.position.set(20,40,10);cena.add(sol);
@@ -4436,17 +4436,17 @@ function somAce(){
   som(.7,.22,500);
 }
 let sequenciaAbates=0;
-function celebrarAbate(vitima){
+function celebrarAbate(vitima,cabeca=false){
   sequenciaAbates++;
   const banner=$('abateBanner'),ace=sequenciaAbates===modoAtual;
-  banner.classList.toggle('ace',ace);
-  banner.querySelector('.icone').textContent=ace?'♛':'☠';
-  banner.querySelector('.titulo').textContent=ace?'ACE!':'ELIMINOU';
+  banner.classList.toggle('ace',ace||cabeca);
+  banner.querySelector('.icone').textContent=ace?'♛':cabeca?'💀':'☠';
+  banner.querySelector('.titulo').textContent=ace?'ACE!':cabeca?'HEADSHOT!':'ELIMINOU';
   banner.querySelector('.sub').textContent=ace
     ?'Você eliminou o time inteiro • '+sequenciaAbates+' abates seguidos'
-    :vitima.nome+(sequenciaAbates>1?' • '+sequenciaAbates+' abates seguidos':'');
+    :(cabeca?'🎯 Tiro na cabeça • ':'')+vitima.nome+(sequenciaAbates>1?' • '+sequenciaAbates+' abates seguidos':'');
   banner.classList.remove('mostrar');void banner.offsetWidth;banner.classList.add('mostrar');
-  if(ace)somAce();else somAbate(sequenciaAbates);
+  if(ace)somAce();else if(cabeca){somAbate(sequenciaAbates+3);som(.25,.5,3200);setTimeout(()=>som(.3,.45,2100),70);}else somAbate(sequenciaAbates);
 }
 const volume=(o,v)=>Math.max(0,v*(1-Math.hypot(o.x-j.x,o.z-j.z)/35));
 let flash=0;
@@ -4457,13 +4457,13 @@ function alertar(u,quem){
     o.ultimoVisto={x:quem.x,z:quem.z};o.memoria=Math.max(o.memoria,2.2);
   }
 }
-function ferir(u,dano,quem){
+function ferir(u,dano,quem,cabeca=false){
   if(u.morto||tempoJogo<u.imuneAte)return false;
   let danoRestante=dano;
   if(u.escudoVida>0){const absorvido=Math.min(u.escudoVida,danoRestante);u.escudoVida-=absorvido;danoRestante-=absorvido;}
   const danoReal=Math.min(danoRestante,Math.max(0,u.hp));if(quem&&quem!==u)quem.dano=(quem.dano||0)+danoReal;u.hp-=danoRestante;if(u.eu){flash=.5;if(portalJogador>0){portalJogador=0;evento('Portal cancelado pelo dano');}}alertar(u,quem);if(u.pintarVida)u.pintarVida();
   if(u.hp<=0){
-    u.hp=0;u.morto=5;u.mortes++;u.escudoVida=0;u.portal=0;if(quem&&quem!==u&&!quem.eu)quem.moedas=(quem.moedas||0)+15;if(!u.eu)u.moedas=(u.moedas||0)+3;if(quem&&quem.abates!==undefined)quem.abates++;if(u.eu){sequenciaAbates=0;ganharMoedas(3,'você morreu');}else if(quem&&quem.eu){celebrarAbate(u);ganharMoedas(15,'abate');}
+    u.hp=0;u.morto=5;u.mortes++;u.escudoVida=0;u.portal=0;if(quem&&quem!==u&&!quem.eu)quem.moedas=(quem.moedas||0)+15;if(!u.eu)u.moedas=(u.moedas||0)+3;if(quem&&quem.abates!==undefined)quem.abates++;if(u.eu){sequenciaAbates=0;ganharMoedas(3,'você morreu');}else if(quem&&quem.eu){celebrarAbate(u,cabeca);ganharMoedas(15,cabeca?'headshot':'abate');}
     if(u.eu){
       u.ultimoAssassino=quem?quem.nome:null;u.morteEm=tempoJogo;u.morteX=u.x;u.morteZ=u.z;u.morteYaw=u.yaw;u.pitch=.32;
       if(u.g){u.g.visible=true;u.g.position.set(u.x,0,u.z);u.g.rotation.set(0,u.yaw+Math.PI,0);}
@@ -4691,16 +4691,34 @@ function pontoCobertura(u,ameaca){
   return melhor;
 }
 const balas=[],GRAVIDADE_BALA=1.1;
+const geoBala=new THREE.SphereGeometry(.03,6,5),matBalas={},poolBalas=[];
+const matBala=cor=>matBalas[cor]||(matBalas[cor]=new THREE.MeshBasicMaterial({color:cor}));
+// Furos de bala: pool reaproveitado, some depois de alguns segundos.
+const geoFuro=new THREE.CircleGeometry(.09,10),
+  matFuro=new THREE.MeshBasicMaterial({color:0x141414,transparent:true,opacity:.85,depthWrite:false}),
+  furos=[];
+function marcarFuro(x,y,z,b){
+  let f=furos.find(f=>f.vida<=0);
+  if(!f){
+    if(furos.length>=90){f=furos[0];}
+    else{f={mesh:new THREE.Mesh(geoFuro,matFuro),vida:0};cena.add(f.mesh);furos.push(f);}
+  }
+  f.vida=12;f.mesh.visible=true;
+  f.mesh.position.set(Math.max(-60,Math.min(60,x)),Math.max(.02,y),z);
+  if(y<=.02)f.mesh.rotation.set(-Math.PI/2,0,0);
+  else f.mesh.lookAt(x-b.vx,y-b.vy,z-b.vz);
+}
 function dispararBala(atirador,origem,direcao,velocidade,danoBase,opcoes={}){
   const norma=Math.hypot(direcao.x,direcao.y,direcao.z)||1;
-  const mesh=new THREE.Mesh(new THREE.SphereGeometry(.065,8,6),
-    new THREE.MeshBasicMaterial({color:opcoes.cor??0xffd35a}));
+  const mesh=poolBalas.pop()||new THREE.Mesh(geoBala,matBala(0xffd35a));
+  mesh.material=matBala(opcoes.cor??0xffd35a);mesh.visible=true;
   mesh.position.set(origem.x,origem.y,origem.z);cena.add(mesh);
   balas.push({atirador,x:origem.x,y:origem.y,z:origem.z,
     vx:direcao.x/norma*velocidade,vy:direcao.y/norma*velocidade+velocidade*.003,vz:direcao.z/norma*velocidade,
     danoBase,distancia:0,vida:2.5,mesh,headshot:!!opcoes.headshot,torre:!!opcoes.torre,arma:opcoes.arma||null});
 }
 function balasPasso(dt){
+  for(const f of furos)if(f.vida>0&&(f.vida-=dt)<=0)f.mesh.visible=false;
   for(let i=balas.length-1;i>=0;i--){
     const b=balas[i];let morreu=false;
     const passos=Math.max(1,Math.ceil(dt/.008)),h=dt/passos;
@@ -4716,9 +4734,10 @@ function balasPasso(dt){
           if(online.conectado&&!online.host&&b.atirador.eu)enviarOnline({tipo:'danoTorre',indice:torres.indexOf(torre),dano});
           else if(!(online.conectado&&!online.host))danoTorre(torre,dano,b.atirador);
         }
-        morreu=true;break;
+        marcarFuro(b.x,b.y,b.z,b);morreu=true;break;
       }
-      if(b.y<0||b.vida<=0||solido(b.x,b.y,b.z)){morreu=true;break;}
+      if(b.y<0||solido(b.x,b.y,b.z)){marcarFuro(b.x,b.y,b.z,b);morreu=true;break;}
+      if(b.vida<=0){morreu=true;break;}
       // Hitbox generosa e contínua: testa o caminho inteiro da bala neste passo,
       // não só o ponto final, para tiro que "passa raspando" não atravessar o corpo.
       let alvo=null,cabeca=false;
@@ -4736,7 +4755,7 @@ function balasPasso(dt){
         if(alvo)break;
       }
       if(alvo){
-        ferir(alvo,b.arma?danoArma(b.arma,cabeca,b.distancia):danoPorDistancia(b.danoBase,b.distancia),b.atirador);
+        ferir(alvo,b.arma?danoArma(b.arma,cabeca,b.distancia):danoPorDistancia(b.danoBase,b.distancia),b.atirador,cabeca);
         morreu=true;break;
       }
       if(b.atirador&&b.atirador.eu&&online.conectado){
@@ -4753,7 +4772,7 @@ function balasPasso(dt){
       }
     }
     b.mesh.position.set(b.x,b.y,b.z);
-    if(morreu){cena.remove(b.mesh);balas.splice(i,1);}
+    if(morreu){cena.remove(b.mesh);b.mesh.visible=false;if(poolBalas.length<60)poolBalas.push(b.mesh);balas.splice(i,1);}
   }
 }
 function tracerBot(u,alvo,acertou){
@@ -5019,7 +5038,8 @@ function atirar(){
   if(!naFaca){coice=Math.min(1,coice+.5);const sobe=Math.min(ARMAS[armaAtual].recuo,1.5-j.pitch);j.pitch+=sobe;recuoPendente+=sobe;ultimoTiro=tempoJogo;}
   if(!naFaca)enviarOnline({tipo:'tiro',x:j.x,z:j.z,yaw:j.yaw});
   if(!naFaca){
-    dispararBala(j,{x:j.x+v.x*.15,y:j.y+1.7-.55*(j.agachado||0)+v.y*.15,z:j.z+v.z*.15},
+    const dirX=Math.cos(j.yaw),dirZ=-Math.sin(j.yaw); // direita da câmera
+    dispararBala(j,{x:j.x+dirX*.16+v.x*.55,y:j.y+1.57-.55*(j.agachado||0)+v.y*.55,z:j.z+dirZ*.16+v.z*.55},
       {x:v.x,y:v.y,z:v.z},ARMAS[armaAtual].velocidade,ARMAS[armaAtual].dano,{headshot:true,arma:armaAtual});
     return;
   }
@@ -5761,8 +5781,9 @@ function hud(){
     $('morteTexto').textContent=(j.ultimoAssassino?'Eliminado por '+j.ultimoAssassino+' • ':'')+'Renascendo em '+Math.ceil(j.morto)+'s';
   }else morte.style.display='none';
 }
-window.__multiverseRaiders={versao:'0.0.48',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline,tempoLimite,tempoProrrogacao,vencedorTempo,placarTempo,checarRelogio,get tempoJogo(){return tempoJogo},set tempoJogo(v){tempoJogo=v},get prorrogacao(){return prorrogacao}};
+window.__multiverseRaiders={versao:'0.0.49',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline,tempoLimite,tempoProrrogacao,vencedorTempo,placarTempo,checarRelogio,get tempoJogo(){return tempoJogo},set tempoJogo(v){tempoJogo=v},get prorrogacao(){return prorrogacao}};
 let antes=performance.now(),framesFps=0,tempoFps=performance.now();
+let ultimoHud=0;
 r.setAnimationLoop(t=>{
   const dt=Math.max(0,Math.min(.05,(t-antes)/1000));antes=t;
   framesFps++;
@@ -5824,7 +5845,7 @@ r.setAnimationLoop(t=>{
   bandeiras.forEach((b,i)=>{b.rotation.y=Math.sin(agora*2.4+i)*.28;b.rotation.z=Math.sin(agora*3.1+i*1.7)*.06;});
   if(texturasCache.aguaAnimada)texturasCache.aguaAnimada.offset.x=(agora*.035)%1;
   aCam.aspect=cam.aspect;aCam.updateProjectionMatrix();
-  r.clear();r.render(cena,cam);r.clearDepth();if(!j.morto)r.render(aCena,aCam);hud();
+  r.clear();r.render(cena,cam);r.clearDepth();if(!j.morto)r.render(aCena,aCam);if(t-ultimoHud>50){ultimoHud=t;hud();}
 });
 </script>
 </body>
