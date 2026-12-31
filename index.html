@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Multiverse Raiders — Alfa 0.0.61</title>
-<meta name="description" content="Multiverse Raiders Alfa 0.0.61: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
+<title>Multiverse Raiders — Alfa 0.0.62</title>
+<meta name="description" content="Multiverse Raiders Alfa 0.0.62: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#111b22;color:#fff;font:15px system-ui,sans-serif;text-shadow:0 1px 3px #000}
 canvas{display:block}div{position:fixed}
@@ -126,7 +126,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
   <span id="onlineTotal" style="background:#101820d9;border:1px solid #ffffff33;border-radius:999px;padding:7px 13px;font-weight:800">🌐 -- online</span>
   <button id="btnCelularCanto" type="button" style="width:auto;padding:7px 13px;border-radius:999px;font-size:14px">📱 Celular: Desligado</button>
 </div>
-<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.61</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
+<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.62</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
   <div id="chatPartidaMensagens" style="max-height:120px;overflow:auto;background:#0b1118aa;border-radius:10px;padding:8px 11px;line-height:1.55;font-size:14px"></div>
   <input id="chatPartidaTexto" maxlength="140" placeholder="Enter envia • Esc fecha" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid #ffffff44;background:#0b1118;color:#fff;box-sizing:border-box;display:none">
 </div>
@@ -177,7 +177,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
 </div></div>
 <div id="menu"><div class="painel">
   <section id="telaPrincipal">
-    <div class="selo">ALFA 0.0.61 • FPS MOBA 3v3 E 5v5</div>
+    <div class="selo">ALFA 0.0.62 • FPS MOBA 3v3 E 5v5</div>
     <h1 id="tituloJogo">Multiverse Raiders</h1>
     <p id="onlineTotalMenu" style="font-size:19px;font-weight:900;color:#8fe3a8;margin:4px 0 0">🌐 -- players online</p>
     <p>Derrube uma torre inimiga para abrir o núcleo e destrua-o antes que façam o mesmo com você.</p>
@@ -4197,8 +4197,9 @@ function criarHumano(time){
   const matCalca=new THREE.MeshLambertMaterial({color:0x2e3440});
   const matSapato=new THREE.MeshLambertMaterial({color:0x1c1d1f});
   const matArma=new THREE.MeshLambertMaterial({color:0x22262b});
-  const corpo=new THREE.Group();g.add(corpo); // tudo acima do quadril: abaixa no agachamento
-  const parte=(geo,mat,x,y,z,pai=corpo)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);pai.add(m);return m;};
+  const corpo=new THREE.Group();corpo.position.y=.95;g.add(corpo); // pivô no quadril
+  const corpoInterno=new THREE.Group();corpoInterno.position.y=-.95;corpo.add(corpoInterno);
+  const parte=(geo,mat,x,y,z,pai=corpoInterno)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);pai.add(m);return m;};
   const esfera=(r,mat,x,y,z,pai)=>parte(new THREE.SphereGeometry(r,18,14),mat,x,y,z,pai);
   // Membro articulado: pivô no ombro/quadril + segundo pivô no cotovelo/joelho
   const membro=(raio,comp1,comp2,mat1,mat2,x,y,z,pai)=>{
@@ -4228,32 +4229,34 @@ function criarHumano(time){
   colete.scale.z=.78;
   const cinto=parte(new THREE.CylinderGeometry(.19,.19,.08,18),matSapato,0,1.0,0);cinto.scale.z=.78;
   // Braços articulados segurando a arma
-  const bracoE=membro(.065,.32,.3,matRoupa,matPele,-.29,1.48,0,corpo);
-  const bracoD=membro(.065,.32,.3,matRoupa,matPele,.29,1.48,0,corpo);
+  const bracoE=membro(.065,.32,.3,matRoupa,matPele,-.29,1.48,0,corpoInterno);
+  const bracoD=membro(.065,.32,.3,matRoupa,matPele,.29,1.48,0,corpoInterno);
   for(const braco of [bracoE,bracoD]){
     const luva=esfera(.075,matSapato,0,-.32,0,braco.junta);luva.scale.set(1,1.15,1);
   }
-  const arma=parte(new THREE.BoxGeometry(.07,.11,.46),matArma,.16,1.34,.44);
-  parte(new THREE.BoxGeometry(.05,.16,.07),matArma,.16,1.22,.35);
-  parte(new THREE.BoxGeometry(.04,.05,.12),matArma,.16,1.42,.55);
+  const arma=new THREE.Group();arma.position.set(.16,1.36,.18);corpoInterno.add(arma);
+  parte(new THREE.BoxGeometry(.07,.11,.46),matArma,0,0,.24,arma);
+  parte(new THREE.BoxGeometry(.05,.16,.07),matArma,0,-.12,.15,arma);
+  parte(new THREE.BoxGeometry(.04,.05,.12),matArma,0,.08,.35,arma);
   // Pescoço, cabeça, cabelo e olhos
   parte(new THREE.CylinderGeometry(.07,.08,.14,12),matPele,0,1.57,0);
-  const cabeca=esfera(.205,matPele,0,1.74,0);cabeca.scale.set(.92,1.05,.98);
-  const cabelo=esfera(.215,matCabelo,0,1.82,-.025);cabelo.scale.set(.96,.72,1);
+  const cabeca=new THREE.Group();cabeca.position.set(0,1.74,0);corpoInterno.add(cabeca);
+  const cranio=esfera(.205,matPele,0,0,0,cabeca);cranio.scale.set(.92,1.05,.98);
+  const cabelo=esfera(.215,matCabelo,0,.08,-.025,cabeca);cabelo.scale.set(.96,.72,1);
   const matOlho=new THREE.MeshBasicMaterial({color:0x161616});
-  esfera(.022,matOlho,-.07,1.76,.19);esfera(.022,matOlho,.07,1.76,.19);
-  esfera(.035,matPele,0,1.7,.2);
-  parte(new THREE.BoxGeometry(.07,.018,.02),new THREE.MeshBasicMaterial({color:0x8a4b3a}),0,1.635,.195);
+  esfera(.022,matOlho,-.07,.02,.19,cabeca);esfera(.022,matOlho,.07,.02,.19,cabeca);
+  esfera(.035,matPele,0,-.04,.2,cabeca);
+  parte(new THREE.BoxGeometry(.07,.018,.02),new THREE.MeshBasicMaterial({color:0x8a4b3a}),0,-.105,.195,cabeca);
   for(const lado of [-1,1]){
-    const sobrancelha=parte(new THREE.BoxGeometry(.07,.018,.02),matCabelo,lado*.07,1.82,.19);
+    const sobrancelha=parte(new THREE.BoxGeometry(.07,.018,.02),matCabelo,lado*.07,.08,.19,cabeca);
     sobrancelha.rotation.z=lado*-.12;
     const ombreira=esfera(.11,matRoupaEscura,lado*.3,1.52,0);ombreira.scale.set(1,.72,1);
   }
   parte(new THREE.BoxGeometry(.34,.09,.03),new THREE.MeshLambertMaterial({color:0xffffff}),0,1.4,.17);
   const mochila=esfera(.2,matRoupaEscura,0,1.29,-.24);mochila.scale.set(1.05,1.35,.62);
   parte(new THREE.BoxGeometry(.24,.1,.05),matSapato,0,1.47,-.36);
-  if(indice%3===1)parte(new THREE.BoxGeometry(.07,.18,.34),matCabelo,0,1.99,-.02);
-  else if(indice%3===2)esfera(.11,matCabelo,0,1.96,-.13);
+  if(indice%3===1)parte(new THREE.BoxGeometry(.07,.18,.34),matCabelo,0,.25,-.02,cabeca);
+  else if(indice%3===2)esfera(.11,matCabelo,0,.22,-.13,cabeca);
   return {g,partes:{corpo,pernaE:pernaE.pivot,pernaD:pernaD.pivot,joelhoE:pernaE.junta,joelhoD:pernaD.junta,
     bracoE:bracoE.pivot,bracoD:bracoD.pivot,cotoveloE:bracoE.junta,cotoveloD:bracoD.junta,peE:pes[0],peD:pes[1],tronco,cabeca,arma},
     materiaisRoupa:[matRoupa],materiaisRoupaEscura:[matRoupaEscura]};
@@ -4285,7 +4288,8 @@ function animarHumano(u,dt){
   const amp=(.38+.34*Math.min(1,velocidade/6))*andando*(1-ag*.45);
   // Pernas: coxa balança, joelho dobra quando a perna volta pra frente
   let coxaE=seno*amp,coxaD=-seno*amp;
-  let joelhoE=(.12+Math.max(0,-cosseno)*1.05)*andando,joelhoD=(.12+Math.max(0,cosseno)*1.05)*andando;
+  let joelhoE=(.08+.95*Math.pow((1-seno)/2,1.5))*andando;
+  let joelhoD=(.08+.95*Math.pow((1+seno)/2,1.5))*andando;
   // Agachado: coxas pra frente, joelhos bem dobrados, corpo abaixa
   coxaE+=-1.18*ag;coxaD+=-1.02*ag;
   joelhoE+=1.95*ag;joelhoD+=1.8*ag;
@@ -4325,7 +4329,7 @@ function animarHumano(u,dt){
   P.cotoveloE.rotation.x=suaviza(P.cotoveloE.rotation.x,-.62-.2*ag);
   // Corpo: abaixa agachado, inclina pra frente andando/agachado, quica no passo e no pouso
   const quique=Math.abs(Math.sin(f))*.05*andando;
-  P.corpo.position.y=suaviza(P.corpo.position.y,-.44*ag+quique-.16*pouso+(noAr?.04:0));
+  P.corpo.position.y=suaviza(P.corpo.position.y,.95-.44*ag+quique-.16*pouso+(noAr?.04:0));
   P.corpo.rotation.x=suaviza(P.corpo.rotation.x,(.06+Math.min(1,velocidade/7)*.13)*andando+.34*ag+(noAr?.14:0)+.18*pouso);
   const giroYaw=dt>0?((u.yaw-(u.yawAnimAnt??u.yaw)+Math.PI*3)%(Math.PI*2)-Math.PI)/dt:0;
   u.yawAnimAnt=u.yaw;
@@ -4335,7 +4339,7 @@ function animarHumano(u,dt){
   P.tronco.scale.set(1+respira,1,.74+respira);
   P.cabeca.rotation.y=seno*.05*andando;
   P.cabeca.rotation.x=-.22*ag-(noAr?.08:0)-miraPitch*.35; // olha pra frente mesmo agachado e acompanha a mira
-  if(P.arma)P.arma.position.y=1.34+quique*.6+respira*.5;
+  if(P.arma){P.arma.position.y=1.36+quique*.6+respira*.5;P.arma.rotation.x=suaviza(P.arma.rotation.x,-miraPitch*.8-.1*ag);}
   if(u.g&&!u.morto){
     u.g.scale.y=1;
     const lateral=(u.vx||0)*Math.cos(u.yaw)-(u.vz||0)*Math.sin(u.yaw);
@@ -5900,7 +5904,7 @@ function hud(){
     $('morteTexto').textContent=(j.ultimoAssassino?'Eliminado por '+j.ultimoAssassino+' • ':'')+'Renascendo em '+Math.ceil(j.morto)+'s';
   }else morte.style.display='none';
 }
-window.__multiverseRaiders={versao:'0.0.61',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,marcarFuro,furos,pedacos,animarHumano,criarHumano,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline,tempoLimite,tempoProrrogacao,vencedorTempo,placarTempo,checarRelogio,get tempoJogo(){return tempoJogo},set tempoJogo(v){tempoJogo=v},get prorrogacao(){return prorrogacao}};
+window.__multiverseRaiders={versao:'0.0.62',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,marcarFuro,furos,pedacos,animarHumano,criarHumano,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline,tempoLimite,tempoProrrogacao,vencedorTempo,placarTempo,checarRelogio,get tempoJogo(){return tempoJogo},set tempoJogo(v){tempoJogo=v},get prorrogacao(){return prorrogacao}};
 let antes=performance.now(),framesFps=0,tempoFps=performance.now();
 let ultimoHud=0;
 r.setAnimationLoop(t=>{
