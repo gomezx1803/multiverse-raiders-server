@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Multiverse Raiders — Alfa 0.0.49</title>
-<meta name="description" content="Multiverse Raiders Alfa 0.0.49: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
+<title>Multiverse Raiders — Alfa 0.0.50</title>
+<meta name="description" content="Multiverse Raiders Alfa 0.0.50: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#111b22;color:#fff;font:15px system-ui,sans-serif;text-shadow:0 1px 3px #000}
 canvas{display:block}div{position:fixed}
@@ -127,7 +127,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
   <span id="onlineTotal" style="background:#101820d9;border:1px solid #ffffff33;border-radius:999px;padding:7px 13px;font-weight:800">🌐 -- online</span>
   <button id="btnCelularCanto" type="button" style="width:auto;padding:7px 13px;border-radius:999px;font-size:14px">📱 Celular: Desligado</button>
 </div>
-<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.49</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
+<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.50</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
   <div id="chatPartidaMensagens" style="max-height:120px;overflow:auto;background:#0b1118aa;border-radius:10px;padding:8px 11px;line-height:1.55;font-size:14px"></div>
   <input id="chatPartidaTexto" maxlength="140" placeholder="Enter envia • Esc fecha" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid #ffffff44;background:#0b1118;color:#fff;box-sizing:border-box;display:none">
 </div>
@@ -172,7 +172,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
 </div></div>
 <div id="menu"><div class="painel">
   <section id="telaPrincipal">
-    <div class="selo">ALFA 0.0.49 • FPS MOBA 3v3 E 5v5</div>
+    <div class="selo">ALFA 0.0.50 • FPS MOBA 3v3 E 5v5</div>
     <h1 id="tituloJogo">Multiverse Raiders</h1>
     <p id="onlineTotalMenu" style="font-size:19px;font-weight:900;color:#8fe3a8;margin:4px 0 0">🌐 -- players online</p>
     <p>Derrube uma torre inimiga para abrir o núcleo e destrua-o antes que façam o mesmo com você.</p>
@@ -4695,7 +4695,7 @@ const geoBala=new THREE.SphereGeometry(.03,6,5),matBalas={},poolBalas=[];
 const matBala=cor=>matBalas[cor]||(matBalas[cor]=new THREE.MeshBasicMaterial({color:cor}));
 // Furos de bala: pool reaproveitado, some depois de alguns segundos.
 const geoFuro=new THREE.CircleGeometry(.09,10),
-  matFuro=new THREE.MeshBasicMaterial({color:0x141414,transparent:true,opacity:.85,depthWrite:false}),
+  matFuro=new THREE.MeshBasicMaterial({color:0x141414,transparent:true,opacity:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}),
   furos=[];
 function marcarFuro(x,y,z,b){
   let f=furos.find(f=>f.vida<=0);
@@ -4703,7 +4703,9 @@ function marcarFuro(x,y,z,b){
     if(furos.length>=90){f=furos[0];}
     else{f={mesh:new THREE.Mesh(geoFuro,matFuro),vida:0};cena.add(f.mesh);furos.push(f);}
   }
-  f.vida=12;f.mesh.visible=true;
+  f.vida=12;f.mesh.visible=true;f.mesh.renderOrder=3;
+  const vn=Math.hypot(b.vx,b.vy,b.vz)||1;
+  x-=b.vx/vn*.04;y-=b.vy/vn*.04;z-=b.vz/vn*.04;
   f.mesh.position.set(Math.max(-60,Math.min(60,x)),Math.max(.02,y),z);
   if(y<=.02)f.mesh.rotation.set(-Math.PI/2,0,0);
   else f.mesh.lookAt(x-b.vx,y-b.vy,z-b.vz);
@@ -4734,9 +4736,10 @@ function balasPasso(dt){
           if(online.conectado&&!online.host&&b.atirador.eu)enviarOnline({tipo:'danoTorre',indice:torres.indexOf(torre),dano});
           else if(!(online.conectado&&!online.host))danoTorre(torre,dano,b.atirador);
         }
-        marcarFuro(b.x,b.y,b.z,b);morreu=true;break;
+        const dtx=b.x-torre.x,dtz=b.z-torre.z,dn=Math.hypot(dtx,dtz)||1;
+        marcarFuro(torre.x+dtx/dn*1.16,b.y,torre.z+dtz/dn*1.16,b);morreu=true;break;
       }
-      if(b.y<0||solido(b.x,b.y,b.z)){marcarFuro(b.x,b.y,b.z,b);morreu=true;break;}
+      if(b.y<0||solido(b.x,b.y,b.z)){marcarFuro(px,Math.max(.02,py),pz,b);morreu=true;break;}
       if(b.vida<=0){morreu=true;break;}
       // Hitbox generosa e contínua: testa o caminho inteiro da bala neste passo,
       // não só o ponto final, para tiro que "passa raspando" não atravessar o corpo.
@@ -5038,8 +5041,7 @@ function atirar(){
   if(!naFaca){coice=Math.min(1,coice+.5);const sobe=Math.min(ARMAS[armaAtual].recuo,1.5-j.pitch);j.pitch+=sobe;recuoPendente+=sobe;ultimoTiro=tempoJogo;}
   if(!naFaca)enviarOnline({tipo:'tiro',x:j.x,z:j.z,yaw:j.yaw});
   if(!naFaca){
-    const dirX=Math.cos(j.yaw),dirZ=-Math.sin(j.yaw); // direita da câmera
-    dispararBala(j,{x:j.x+dirX*.16+v.x*.55,y:j.y+1.57-.55*(j.agachado||0)+v.y*.55,z:j.z+dirZ*.16+v.z*.55},
+    dispararBala(j,{x:j.x+v.x*.15,y:j.y+1.7-.55*(j.agachado||0)+v.y*.15,z:j.z+v.z*.15},
       {x:v.x,y:v.y,z:v.z},ARMAS[armaAtual].velocidade,ARMAS[armaAtual].dano,{headshot:true,arma:armaAtual});
     return;
   }
@@ -5781,7 +5783,7 @@ function hud(){
     $('morteTexto').textContent=(j.ultimoAssassino?'Eliminado por '+j.ultimoAssassino+' • ':'')+'Renascendo em '+Math.ceil(j.morto)+'s';
   }else morte.style.display='none';
 }
-window.__multiverseRaiders={versao:'0.0.49',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline,tempoLimite,tempoProrrogacao,vencedorTempo,placarTempo,checarRelogio,get tempoJogo(){return tempoJogo},set tempoJogo(v){tempoJogo=v},get prorrogacao(){return prorrogacao}};
+window.__multiverseRaiders={versao:'0.0.50',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline,tempoLimite,tempoProrrogacao,vencedorTempo,placarTempo,checarRelogio,get tempoJogo(){return tempoJogo},set tempoJogo(v){tempoJogo=v},get prorrogacao(){return prorrogacao}};
 let antes=performance.now(),framesFps=0,tempoFps=performance.now();
 let ultimoHud=0;
 r.setAnimationLoop(t=>{
