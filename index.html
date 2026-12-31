@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Multiverse Raiders — Alfa 0.0.60</title>
-<meta name="description" content="Multiverse Raiders Alfa 0.0.60: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
+<title>Multiverse Raiders — Alfa 0.0.61</title>
+<meta name="description" content="Multiverse Raiders Alfa 0.0.61: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#111b22;color:#fff;font:15px system-ui,sans-serif;text-shadow:0 1px 3px #000}
 canvas{display:block}div{position:fixed}
@@ -126,7 +126,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
   <span id="onlineTotal" style="background:#101820d9;border:1px solid #ffffff33;border-radius:999px;padding:7px 13px;font-weight:800">🌐 -- online</span>
   <button id="btnCelularCanto" type="button" style="width:auto;padding:7px 13px;border-radius:999px;font-size:14px">📱 Celular: Desligado</button>
 </div>
-<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.60</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
+<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.61</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
   <div id="chatPartidaMensagens" style="max-height:120px;overflow:auto;background:#0b1118aa;border-radius:10px;padding:8px 11px;line-height:1.55;font-size:14px"></div>
   <input id="chatPartidaTexto" maxlength="140" placeholder="Enter envia • Esc fecha" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid #ffffff44;background:#0b1118;color:#fff;box-sizing:border-box;display:none">
 </div>
@@ -177,7 +177,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
 </div></div>
 <div id="menu"><div class="painel">
   <section id="telaPrincipal">
-    <div class="selo">ALFA 0.0.60 • FPS MOBA 3v3 E 5v5</div>
+    <div class="selo">ALFA 0.0.61 • FPS MOBA 3v3 E 5v5</div>
     <h1 id="tituloJogo">Multiverse Raiders</h1>
     <p id="onlineTotalMenu" style="font-size:19px;font-weight:900;color:#8fe3a8;margin:4px 0 0">🌐 -- players online</p>
     <p>Derrube uma torre inimiga para abrir o núcleo e destrua-o antes que façam o mesmo com você.</p>
@@ -4213,8 +4213,10 @@ function criarHumano(time){
   // Pernas: coxa + canela + pé
   const pernaE=membro(.09,.44,.44,matCalca,matCalca,-.12,.95,0,g);
   const pernaD=membro(.09,.44,.44,matCalca,matCalca,.12,.95,0,g);
+  const pes=[];
   for(const perna of [pernaE,pernaD]){
-    const sapato=esfera(.1,matSapato,0,-.46,.06,perna.junta);sapato.scale.set(1,.55,1.6);
+    const pe=new THREE.Group();pe.position.set(0,-.44,0);perna.junta.add(pe);pes.push(pe);
+    const sapato=esfera(.1,matSapato,0,-.03,.06,pe);sapato.scale.set(1,.55,1.6);
     const joelheira=esfera(.085,matSapato,0,0,.07,perna.junta);joelheira.scale.set(1,1.1,.55);
   }
   // Quadril, tronco e colete
@@ -4253,7 +4255,7 @@ function criarHumano(time){
   if(indice%3===1)parte(new THREE.BoxGeometry(.07,.18,.34),matCabelo,0,1.99,-.02);
   else if(indice%3===2)esfera(.11,matCabelo,0,1.96,-.13);
   return {g,partes:{corpo,pernaE:pernaE.pivot,pernaD:pernaD.pivot,joelhoE:pernaE.junta,joelhoD:pernaD.junta,
-    bracoE:bracoE.pivot,bracoD:bracoD.pivot,cotoveloE:bracoE.junta,cotoveloD:bracoD.junta,tronco,cabeca,arma},
+    bracoE:bracoE.pivot,bracoD:bracoD.pivot,cotoveloE:bracoE.junta,cotoveloD:bracoD.junta,peE:pes[0],peD:pes[1],tronco,cabeca,arma},
     materiaisRoupa:[matRoupa],materiaisRoupaEscura:[matRoupaEscura]};
 }
 function pintarRoupa(u){
@@ -4274,7 +4276,11 @@ function animarHumano(u,dt){
   const pouso=u.pouso*u.pouso;
   // Ciclo de passada: frequência e amplitude crescem com a velocidade
   const andando=noAr?0:Math.min(1,velocidade/3.4);
-  u.fasePasso=(u.fasePasso||0)+dt*(2.2+velocidade*1.85)*Math.min(1,velocidade/1.2+.15);
+  const frente=(u.vx||0)*Math.sin(u.yaw)+(u.vz||0)*Math.cos(u.yaw);
+  const lateralVel=(u.vx||0)*Math.cos(u.yaw)-(u.vz||0)*Math.sin(u.yaw);
+  const sentido=frente<-0.4?-1:1; // andando de costas, o ciclo inverte
+  // Frequência casada com o tamanho da passada: menos pé deslizando no chão
+  u.fasePasso=(u.fasePasso||0)+dt*sentido*(velocidade>0.25?Math.max(2.4,velocidade*1.72):0);
   const f=u.fasePasso,seno=Math.sin(f),cosseno=Math.cos(f);
   const amp=(.38+.34*Math.min(1,velocidade/6))*andando*(1-ag*.45);
   // Pernas: coxa balança, joelho dobra quando a perna volta pra frente
@@ -4300,22 +4306,35 @@ function animarHumano(u,dt){
   P.pernaD.rotation.x=suaviza(P.pernaD.rotation.x,coxaD);
   P.joelhoE.rotation.x=suaviza(P.joelhoE.rotation.x,joelhoE);
   P.joelhoD.rotation.x=suaviza(P.joelhoD.rotation.x,joelhoD);
+  const abre=Math.max(-.3,Math.min(.3,lateralVel*.07))*andando;
+  P.pernaE.rotation.z=suaviza(P.pernaE.rotation.z,.04+abre);
+  P.pernaD.rotation.z=suaviza(P.pernaD.rotation.z,-.04+abre);
+  if(P.peE){
+    // Tornozelo mantém o pé plano no chão e aponta a ponta ao sair do chão
+    const pontaE=Math.max(0,Math.cos(f))*.55*andando,pontaD=Math.max(0,-Math.cos(f))*.55*andando;
+    P.peE.rotation.x=suaviza(P.peE.rotation.x,-(coxaE+joelhoE)*.82+pontaE+(noAr?.5:0));
+    P.peD.rotation.x=suaviza(P.peD.rotation.x,-(coxaD+joelhoD)*.82+pontaD+(noAr?.5:0));
+  }
   // Braços firmes na arma, acompanhando o balanço e o agachamento
   const balanco=seno*.06*andando,respira=Math.sin(tempoJogo*2.2+(u.rota||0))*.02;
-  P.bracoD.rotation.x=suaviza(P.bracoD.rotation.x,-1.18-balanco-.12*ag+(noAr?-.25:0));
-  P.bracoE.rotation.x=suaviza(P.bracoE.rotation.x,-.92+balanco-.1*ag+(noAr?-.35:0));
+  const miraPitch=Math.max(-.7,Math.min(.7,u.pitch||0));
+  P.bracoD.rotation.x=suaviza(P.bracoD.rotation.x,-1.18-miraPitch*.75-balanco-.12*ag+(noAr?-.25:0));
+  P.bracoE.rotation.x=suaviza(P.bracoE.rotation.x,-.92-miraPitch*.6+balanco-.1*ag+(noAr?-.35:0));
   P.bracoD.rotation.z=-.14;P.bracoE.rotation.z=.42;
   P.cotoveloD.rotation.x=suaviza(P.cotoveloD.rotation.x,-.28-.15*ag);
   P.cotoveloE.rotation.x=suaviza(P.cotoveloE.rotation.x,-.62-.2*ag);
   // Corpo: abaixa agachado, inclina pra frente andando/agachado, quica no passo e no pouso
   const quique=Math.abs(Math.sin(f))*.05*andando;
   P.corpo.position.y=suaviza(P.corpo.position.y,-.44*ag+quique-.16*pouso+(noAr?.04:0));
-  P.corpo.rotation.x=suaviza(P.corpo.rotation.x,.09*andando+.34*ag+(noAr?.14:0)+.18*pouso);
-  P.corpo.rotation.y=seno*.07*andando;
+  P.corpo.rotation.x=suaviza(P.corpo.rotation.x,(.06+Math.min(1,velocidade/7)*.13)*andando+.34*ag+(noAr?.14:0)+.18*pouso);
+  const giroYaw=dt>0?((u.yaw-(u.yawAnimAnt??u.yaw)+Math.PI*3)%(Math.PI*2)-Math.PI)/dt:0;
+  u.yawAnimAnt=u.yaw;
+  P.corpo.rotation.y=seno*.09*andando+Math.max(-.35,Math.min(.35,giroYaw*.09)); // tronco acompanha a virada
+  P.corpo.position.x=Math.sin(tempoJogo*.9+(u.rota||0)*2)*.018*(1-andando)+seno*.02*andando; // peso trocando de pé
   P.corpo.scale.y=1-.1*pouso+respira*.4;
   P.tronco.scale.set(1+respira,1,.74+respira);
   P.cabeca.rotation.y=seno*.05*andando;
-  P.cabeca.rotation.x=-.22*ag-(noAr?.08:0); // olha pra frente mesmo agachado
+  P.cabeca.rotation.x=-.22*ag-(noAr?.08:0)-miraPitch*.35; // olha pra frente mesmo agachado e acompanha a mira
   if(P.arma)P.arma.position.y=1.34+quique*.6+respira*.5;
   if(u.g&&!u.morto){
     u.g.scale.y=1;
@@ -5881,7 +5900,7 @@ function hud(){
     $('morteTexto').textContent=(j.ultimoAssassino?'Eliminado por '+j.ultimoAssassino+' • ':'')+'Renascendo em '+Math.ceil(j.morto)+'s';
   }else morte.style.display='none';
 }
-window.__multiverseRaiders={versao:'0.0.60',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,marcarFuro,furos,pedacos,animarHumano,criarHumano,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline,tempoLimite,tempoProrrogacao,vencedorTempo,placarTempo,checarRelogio,get tempoJogo(){return tempoJogo},set tempoJogo(v){tempoJogo=v},get prorrogacao(){return prorrogacao}};
+window.__multiverseRaiders={versao:'0.0.61',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,marcarFuro,furos,pedacos,animarHumano,criarHumano,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline,tempoLimite,tempoProrrogacao,vencedorTempo,placarTempo,checarRelogio,get tempoJogo(){return tempoJogo},set tempoJogo(v){tempoJogo=v},get prorrogacao(){return prorrogacao}};
 let antes=performance.now(),framesFps=0,tempoFps=performance.now();
 let ultimoHud=0;
 r.setAnimationLoop(t=>{
