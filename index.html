@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Multiverse Raiders — Alfa 0.0.40</title>
-<meta name="description" content="Multiverse Raiders Alfa 0.0.40: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
+<title>Multiverse Raiders — Alfa 0.0.41</title>
+<meta name="description" content="Multiverse Raiders Alfa 0.0.41: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#111b22;color:#fff;font:15px system-ui,sans-serif;text-shadow:0 1px 3px #000}
 canvas{display:block}div{position:fixed}
@@ -127,7 +127,11 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
   <span id="onlineTotal" style="background:#101820d9;border:1px solid #ffffff33;border-radius:999px;padding:7px 13px;font-weight:800">🌐 -- online</span>
   <button id="btnCelularCanto" type="button" style="width:auto;padding:7px 13px;border-radius:999px;font-size:14px">📱 Celular: Desligado</button>
 </div>
-<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.40</div><div id="imunidade"></div><div id="dicas"></div><div id="legendaBase"></div><div id="hud"><span id="vida"></span><span id="municao"></span></div><div id="tela"></div><div id="morte"><div class="caixa"><div id="morteTitulo">VOCÊ MORREU</div><div id="morteTexto"></div></div></div>
+<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.41</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
+  <div id="chatPartidaMensagens" style="max-height:120px;overflow:auto;background:#0b1118aa;border-radius:10px;padding:8px 11px;line-height:1.55;font-size:14px"></div>
+  <input id="chatPartidaTexto" maxlength="140" placeholder="Enter envia • Esc fecha" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid #ffffff44;background:#0b1118;color:#fff;box-sizing:border-box;display:none">
+</div>
+<div id="dicas"></div><div id="legendaBase"></div><div id="hud"><span id="vida"></span><span id="municao"></span></div><div id="tela"></div><div id="morte"><div class="caixa"><div id="morteTitulo">VOCÊ MORREU</div><div id="morteTexto"></div></div></div>
 <div id="controlesCelular">
   <div id="areaOlhar"></div>
   <div id="analogico"><div id="analogicoBotao"></div></div>
@@ -168,7 +172,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
 </div></div>
 <div id="menu"><div class="painel">
   <section id="telaPrincipal">
-    <div class="selo">ALFA 0.0.40 • FPS MOBA 3v3 E 5v5</div>
+    <div class="selo">ALFA 0.0.41 • FPS MOBA 3v3 E 5v5</div>
     <h1>Multiverse Raiders</h1>
     <p id="onlineTotalMenu" style="font-size:19px;font-weight:900;color:#8fe3a8;margin:4px 0 0">🌐 -- players online</p>
     <p>Derrube uma torre inimiga para abrir o núcleo e destrua-o antes que façam o mesmo com você.</p>
@@ -176,9 +180,24 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
       <button id="btnJogar">Jogar</button>
       <button id="btnOnline" class="secundario">🌐 Jogar online (teste)</button>
       <button id="btnTelaCheia" class="secundario">Tela cheia + Ctrl liberado</button>
+      <button id="btnTutorial" class="secundario">❓ Como jogar</button>
       <button id="btnConfig" class="secundario">Configurações</button>
     </div>
     <p id="resumoControles" class="nota"></p>
+  </section>
+
+  <section id="telaTutorial" class="oculto">
+    <h2>Como jogar</h2>
+    <p style="text-align:left;line-height:1.9">
+      🎯 <b>Objetivo:</b> derrube uma torre inimiga para abrir o núcleo e destrua o núcleo antes que façam o mesmo com você.<br>
+      🛒 <b>B na base</b> abre a loja: M4A1 e escudos com as moedas dos abates.<br>
+      🌀 <b>O</b> abre o portal de volta pra base (fique parado; andar, atirar ou levar dano cancela).<br>
+      🗺️ <b>M</b> ou tocar no minimapa abre o mapa grande. <b>Tab</b> mostra o placar.<br>
+      🩹 Fique 2 segundos na área colorida da sua base para começar a curar.<br>
+      🏰 Só dá dano em torre/núcleo dentro do círculo de alcance dela — e ela atira de volta!<br>
+      📱 No celular: analógico anda, arrastar mira, segurar ATIRAR atira e arrastar o dedo nele mira ao mesmo tempo.
+    </p>
+    <div class="botoes"><button id="btnVoltarTutorial" class="secundario">Voltar</button></div>
   </section>
 
   <section id="telaOnline" class="oculto">
@@ -208,7 +227,15 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
         <button id="btnModo3Online" type="button" class="secundario">3 contra 3</button>
         <button id="btnModo5Online" type="button">5 contra 5</button>
       </div>
+      <button id="btnProntoOnline" class="secundario" style="display:none">✅ Estou pronto</button>
       <button id="btnIniciarOnline" style="display:none">Iniciar partida 5v5</button>
+      <div id="chatSala" style="display:none;text-align:left">
+        <div id="chatMensagens" style="max-height:130px;overflow:auto;background:#0b1118;border:1px solid #ffffff33;border-radius:10px;padding:10px;line-height:1.6;font-size:14px"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="chatTexto" maxlength="140" placeholder="Mensagem pra sala..." style="flex:1;padding:11px;border-radius:10px;border:1px solid #ffffff44;background:#0b1118;color:#fff">
+          <button id="btnEnviarChat" type="button" style="width:auto;padding:11px 18px">Enviar</button>
+        </div>
+      </div>
       <button id="btnSairSala" class="secundario" style="display:none">Sair da sala</button>
       <button id="btnVoltarOnline" class="secundario">Voltar</button>
     </div>
@@ -239,6 +266,10 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
     <div class="config-linha">
       <label for="sensibilidade">Sensibilidade do mouse<small>Arraste para deixar a mira mais lenta ou mais rápida.</small></label>
       <div><input id="sensibilidade" type="range" min="0.2" max="3" step="0.05"> <strong id="valorSensibilidade"></strong></div>
+    </div>
+    <div class="config-linha">
+      <label for="volumeSom">Volume do som<small>Tiros, abates e avisos da partida.</small></label>
+      <div><input id="volumeSom" type="range" min="0" max="1" step="0.05"> <strong id="valorVolume"></strong></div>
     </div>
     <div class="config-linha">
       <label for="inverterY">Inverter eixo Y<small>Mouse para cima faz a mira descer.</small></label>
@@ -286,12 +317,12 @@ const ACOES=[
   ['comandar','Comandar aliados','KeyF'],['mapa','Abrir/fechar mapa','KeyM'],['placar','Ver placar','Tab'],
   ['pausar','Pausar / soltar mouse','KeyP']
 ];
-const config={sensibilidade:1,inverterY:false,modoCelular:matchMedia('(pointer:coarse)').matches,teclas:Object.fromEntries(ACOES.map(([a,,t])=>[a,t]))};
+const config={sensibilidade:1,volume:.8,inverterY:false,modoCelular:matchMedia('(pointer:coarse)').matches,teclas:Object.fromEntries(ACOES.map(([a,,t])=>[a,t]))};
 try{
   const salvo=JSON.parse(localStorage.getItem('multiverseRaidersConfig')||localStorage.getItem('cercoAoNucleoConfig')||'null');
   if(salvo){
     if(Number.isFinite(salvo.sensibilidade))config.sensibilidade=Math.max(.2,Math.min(3,salvo.sensibilidade));
-    config.inverterY=!!salvo.inverterY;if(typeof salvo.modoCelular==='boolean')config.modoCelular=salvo.modoCelular;
+    config.inverterY=!!salvo.inverterY;if(Number.isFinite(salvo.volume))config.volume=Math.max(0,Math.min(1,salvo.volume));if(typeof salvo.modoCelular==='boolean')config.modoCelular=salvo.modoCelular;
     for(const [acao] of ACOES)if(typeof salvo.teclas?.[acao]==='string')config.teclas[acao]=salvo.teclas[acao];
   }
 }catch(_){ }
@@ -417,13 +448,14 @@ function torre(time,x,z,nucleo,rota){
     anelGirando=new THREE.Mesh(new THREE.TorusGeometry(.95,.05,10,36),matTime);
     anelGirando.position.y=4.45;anelGirando.rotation.x=Math.PI/2.4;g.add(anelGirando);
   }
-  const areaTiro=new THREE.Mesh(new THREE.CircleGeometry(11,56),
+  const alcanceTorre=MAPA.W>90?14:12;
+  const areaTiro=new THREE.Mesh(new THREE.CircleGeometry(alcanceTorre,56),
     new THREE.MeshBasicMaterial({color:COR[time],transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide}));
   areaTiro.rotation.x=-Math.PI/2;areaTiro.position.y=.055;areaTiro.visible=false;g.add(areaTiro);
-  const anelTiro=new THREE.Mesh(new THREE.RingGeometry(10.78,11,56),
+  const anelTiro=new THREE.Mesh(new THREE.RingGeometry(alcanceTorre-.22,alcanceTorre,56),
     new THREE.MeshBasicMaterial({color:COR[time],transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide}));
   anelTiro.rotation.x=-Math.PI/2;anelTiro.position.y=.065;anelTiro.visible=false;g.add(anelTiro);
-  const max=nucleo?1000:600,t={time,x,z,g,nucleo,rota,hp:max,max,cd:0,ultimoDano:-99,alvoAtual:null,alcance:11,areaTiro,anelTiro,cristal,anelGirando,cristalY:cristal.position.y};
+  const max=nucleo?1000:600,t={time,x,z,g,nucleo,rota,hp:max,max,cd:0,ultimoDano:-99,alvoAtual:null,alcance:alcanceTorre,areaTiro,anelTiro,cristal,anelGirando,cristalY:cristal.position.y};
   const tela=document.createElement('canvas');tela.width=256;tela.height=48;
   const tex=new THREE.CanvasTexture(tela);
   t.barra=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,fog:false}));
@@ -647,7 +679,12 @@ const j=unidade(0,'Você',1,true);
 [0,1,2,0,2].forEach((rota,i)=>unidade(1,'Inimigo '+(i+1),rota));
 
 const livre=(x,z,R=.35)=>[[-R,-R],[R,-R],[-R,R],[R,R]].every(([a,b])=>chao(x+a,z+b))&&!torres.some(t=>t.hp>0&&Math.hypot(t.x-x,t.z-z)<1.2+R);
-function mover(u,dx,dz){if(livre(u.x+dx,u.z))u.x+=dx;if(livre(u.x,u.z+dz))u.z+=dz;}
+function mover(u,dx,dz){
+  const livrePara=(x,z)=>[[-.35,-.35],[.35,-.35],[-.35,.35],[.35,.35]].every(([a,b])=>chao(x+a,z+b))&&
+    !torres.some(t=>t.hp>0&&Math.hypot(t.x-x,t.z-z)<1.55&&Math.hypot(t.x-u.x,t.z-u.z)>=1.55);
+  if(livrePara(u.x+dx,u.z))u.x+=dx;
+  if(livrePara(u.x,u.z+dz))u.z+=dz;
+}
 function ve(a,b){
   const d=Math.hypot(b.x-a.x,b.z-a.z),ha=1.7-.55*(a.agachado||0),hb=1.7-.55*(b.agachado||0);
   for(let s=.5;s<d;s+=.5){
@@ -689,8 +726,6 @@ function campoPara(x,z){
     for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
       const ni=i+a,nk=k+b,m=nk*W+ni;
       if(ni<0||nk<0||ni>=W||nk>=H||d[m]<1e9||!aberto(ni,nk))continue;
-      // Mantém folga das paredes, mas permite chegar à célula-alvo.
-      if(m!==ini&&![[1,0],[-1,0],[0,1],[0,-1]].every(([p,q])=>aberto(ni+p,nk+q)))continue;
       d[m]=d[c]+1;fila.push(m);
     }
   }
@@ -740,7 +775,7 @@ function som(dur,vol,freq){
     const b=audio.createBuffer(1,audio.sampleRate*dur,audio.sampleRate),d=b.getChannelData(0);
     for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
     const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
-    s.buffer=b;f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(audio.destination);s.start();
+    s.buffer=b;f.frequency.value=freq;g.gain.value=vol*config.volume;s.connect(f).connect(g).connect(audio.destination);s.start();
   }catch(_){}
 }
 function nota(freq,atraso=0,dur=.25,tipo='sine',vol=.22){
@@ -995,12 +1030,16 @@ function balasPasso(dt){
       const dx=b.vx*h,dy=b.vy*h,dz=b.vz*h;
       const px=b.x,py=b.y,pz=b.z;
       b.x+=dx;b.y+=dy;b.z+=dz;b.distancia+=Math.hypot(dx,dy,dz);b.vida-=h;
-      if(b.y<0||b.vida<=0||solido(b.x,b.y,b.z)){morreu=true;break;}
       const torre=torres.find(t=>t.hp>0&&t!==b.atirador&&b.y<4&&Math.hypot(t.x-b.x,t.z-b.z)<1.15);
       if(torre){
-        if(b.atirador&&torre.time!==b.atirador.time)danoTorre(torre,danoPorDistancia(b.danoBase,b.distancia),b.atirador);
+        if(b.atirador&&torre.time!==b.atirador.time){
+          const dano=danoPorDistancia(b.danoBase,b.distancia);
+          if(online.conectado&&!online.host&&b.atirador.eu)enviarOnline({tipo:'danoTorre',indice:torres.indexOf(torre),dano});
+          else if(!(online.conectado&&!online.host))danoTorre(torre,dano,b.atirador);
+        }
         morreu=true;break;
       }
+      if(b.y<0||b.vida<=0||solido(b.x,b.y,b.z)){morreu=true;break;}
       // Hitbox generosa e contínua: testa o caminho inteiro da bala neste passo,
       // não só o ponto final, para tiro que "passa raspando" não atravessar o corpo.
       let alvo=null,cabeca=false;
@@ -1089,6 +1128,14 @@ function naAreaCura(u){
   return u.time===0 ? (u.z>=MAPA.curaMin&&u.z<=MAPA.curaMax) : (u.z<=-MAPA.curaMin&&u.z>=-MAPA.curaMax);
 }
 function botPasso(u,dt){
+  // Se o bot ficou preso dentro de uma parede/torre, devolve ele pra célula livre mais perto.
+  if(!aberto(Math.floor(u.x-X0),Math.floor(u.z-Z0))){
+    const [ci,ck]=celulaLivrePerto(u.x,u.z);u.x=X0+ci+.5;u.z=Z0+ck+.5;
+  }
+  // Física vertical do bot: pulo e agachamento visíveis
+  if(u.y>0||u.vy>0){u.vy-=18*dt;u.y=Math.max(0,u.y+u.vy*dt);if(u.y===0)u.vy=0;}
+  const querAgachar=(u.recarregaBot>0||u.hp<45)&&u.y===0;
+  u.agachado=Math.max(0,Math.min(1,(u.agachado||0)+(querAgachar?dt*5:-dt*5)));
   u.cd-=dt;u.memoria-=dt;u.trocaStrafe-=dt;u.pausaTiro-=dt;u.portalCd-=dt;
   if(naAreaCura(u))comprarBot(u);
   if(u.portal>0){
@@ -1118,7 +1165,7 @@ function botPasso(u,dt){
     const [dx,dz]=direcaoPara(u,baseX,baseZ);
     moverBot(u,dx*1.4,dz*1.4,dt);
     if(u.hp>=84)u.estado='objetivo';
-    u.g.position.set(u.x,u.g.position.y,u.z);u.g.rotation.y=u.yaw+Math.PI;return;
+    u.g.position.set(u.x,u.y||0,u.z);u.g.rotation.y=u.yaw+Math.PI;return;
   }
   if(u.estado==='recuar'){
     const ameaca=escolherAlvo(u);
@@ -1130,12 +1177,12 @@ function botPasso(u,dt){
       vx+=-az/d*u.strafe*1.1;vz+=ax/d*u.strafe*1.1;
       moverBot(u,vx,vz,dt,[ax/d,az/d]);
     }else moverBot(u,vx,vz,dt);
-    u.g.position.set(u.x,u.g.position.y,u.z);u.g.rotation.y=u.yaw+Math.PI;return;
+    u.g.position.set(u.x,u.y||0,u.z);u.g.rotation.y=u.yaw+Math.PI;return;
   }
 
   const alvo=escolherAlvo(u);
   const objetivo=objetivoBot(u);u.objetivoAtual=objetivo;
-  const torrePerigosa=torres.find(t=>t.time!==u.time&&t.hp>0&&Math.hypot(t.x-u.x,t.z-u.z)<12&&ve(t,u));
+  const torrePerigosa=torres.find(t=>t.time!==u.time&&t.hp>0&&Math.hypot(t.x-u.x,t.z-u.z)<t.alcance+1&&ve(t,u));
   const aliadosPerto=unidades.filter(o=>o!==u&&o.time===u.time&&!o.morto&&Math.hypot(o.x-u.x,o.z-u.z)<10).length;
 
   if(alvo){
@@ -1161,6 +1208,7 @@ function botPasso(u,dt){
       vx+=tx/td*2.6;vz+=tz/td*2.6;
     }
     moverBot(u,vx,vz,dt,[ux,uz]);
+    if(u.y===0&&u.agachado<.3&&Math.random()<dt*.35)u.vy=6.2; // pula no meio da troca de tiros
     if(u.mira>=u.perfil.reacao)atirarBot(u,alvo,dt,dist);
   }else{
     u.mira=0;
@@ -1170,7 +1218,7 @@ function botPasso(u,dt){
       if(dist<1.2)u.memoria=0;
     }else if(objetivo.tipo==='atacar'){
       const t=objetivo.alvo,dist=Math.hypot(t.x-u.x,t.z-u.z);
-      const alcanceTiro=9.2;
+      const alcanceTiro=t.alcance-1.8;
       if(dist>alcanceTiro||!ve(u,t)){
         const [dx,dz]=direcaoPara(u,t.x,t.z);
         moverBot(u,dx*u.perfil.velocidade,dz*u.perfil.velocidade,dt);
@@ -1187,7 +1235,7 @@ function botPasso(u,dt){
     }
   }
   if(u.pintarVida)u.pintarVida();
-  u.g.position.set(u.x,u.g.position.y,u.z);u.g.rotation.y=u.yaw+Math.PI;
+  u.g.position.set(u.x,u.y||0,u.z);u.g.rotation.y=u.yaw+Math.PI;
 }
 const tiros=[];
 function torrePasso(t,dt){
@@ -1276,13 +1324,13 @@ function atirar(){
 }
 
 const SERVIDOR_ONLINE='wss://multiverse-raiders-server.onrender.com';
-const online={ws:null,id:null,sala:null,host:false,conectado:false,time:0,remotos:new Map(),jogadores:new Map(),modo:5,ultimoEnvio:0,pingMs:null,ultimoPing:0};
+const online={ws:null,id:null,sala:null,host:false,conectado:false,time:0,remotos:new Map(),jogadores:new Map(),modo:5,pronto:false,ultimoMundo:0,ultimoEnvio:0,pingMs:null,ultimoPing:0};
 function statusOnline(txt){$('onlineStatus').textContent=txt;}
 function nomeOnline(){return ($('onlineNome').value||'Jogador').trim().slice(0,20)||'Jogador';}
 function anunciarPresenca(){
   if(!online.conectado)return;
-  online.jogadores.set(online.id,{nome:nomeOnline(),time:online.time,eu:true});
-  enviarOnline({tipo:'presenca',nomeJogador:nomeOnline(),time:online.time,modo:online.modo});
+  online.jogadores.set(online.id,{nome:nomeOnline(),time:online.time,eu:true,pronto:online.pronto||online.host});
+  enviarOnline({tipo:'presenca',nomeJogador:nomeOnline(),time:online.time,modo:online.modo,pronto:online.pronto||online.host});
   desenharSala();
 }
 function desenharSala(){
@@ -1290,7 +1338,7 @@ function desenharSala(){
   const antes=['btnCriarSala','btnEntrarSala','btnListarSalas','listaSalas','rotuloCodigo','rotuloPrivada'];
   if(!online.conectado){
     caixa.innerHTML='';$('onlineTimes').style.display='none';$('onlineModos').style.display='none';
-    antes.forEach(id=>{const el=$(id);if(el)el.style.display='';});
+    antes.forEach(id=>{const el=$(id);if(el)el.style.display='';});$('chatSala').style.display='none';$('btnProntoOnline').style.display='none';
     return;
   }
   antes.forEach(id=>{const el=$(id);if(el)el.style.display='none';});
@@ -1301,9 +1349,15 @@ function desenharSala(){
   $('btnModo3Online').disabled=!online.host;
   $('btnModo5Online').disabled=!online.host;
   $('btnIniciarOnline').textContent='Iniciar partida '+online.modo+'v'+online.modo;
+  const todosProntos=[...online.jogadores.values()].every(j=>j.pronto);
+  $('btnIniciarOnline').disabled=!todosProntos;
+  $('btnIniciarOnline').textContent=todosProntos?'Iniciar partida '+online.modo+'v'+online.modo:'Aguardando todos ficarem prontos...';
+  $('btnProntoOnline').style.display=online.host?'none':'block';
+  $('btnProntoOnline').textContent=online.pronto?'✅ Pronto! (clique pra cancelar)':'✅ Estou pronto';
+  $('chatSala').style.display='block';
   $('btnTimeAzulOnline').className=online.time===0?'':'secundario';
   $('btnTimeVermelhoOnline').className=online.time===1?'':'secundario';
-  const linha=j=>'<div>'+(j.time?'🔴':'🔵')+' '+j.nome+(j.eu?' (você)':'')+'</div>';
+  const linha=j=>'<div>'+(j.time?'🔴':'🔵')+' '+j.nome+(j.eu?' (você)':'')+(j.pronto?' ✅':' ⏳')+'</div>';
   const azuis=[...online.jogadores.values()].filter(j=>j.time===0);
   const vermelhos=[...online.jogadores.values()].filter(j=>j.time===1);
   caixa.innerHTML='<div style="color:#8fc2ff">TIME AZUL ('+azuis.length+')</div>'+(azuis.map(linha).join('')||'<div>—</div>')+
@@ -1355,10 +1409,16 @@ function conectarOnline(codigo){
     else if(msg.tipo==='presenca'){
       const nome=msg.nomeJogador||msg.nome||'Jogador';
       for(const [id,j] of online.jogadores)if(id!==msg.de&&id!==online.id&&j.nome===nome)online.jogadores.delete(id);
-      online.jogadores.set(msg.de,{nome,time:msg.time||0});
+      online.jogadores.set(msg.de,{nome,time:msg.time||0,pronto:!!msg.pronto});
       if(!online.host&&msg.modo){online.modo=msg.modo;}
       desenharSala();
     }
+    else if(msg.tipo==='chat')mostrarChat(msg.nome||'Jogador',msg.texto||'');
+    else if(msg.tipo==='danoTorre'&&online.host){
+      const t=torres[msg.indice],r=online.remotos.get(msg.de);
+      if(t&&r)danoTorre(t,msg.dano,{x:r.x,z:r.z,eu:false,danoTorres:0,torresDestruidas:0,moedas:0});
+    }
+    else if(msg.tipo==='mundo'&&!online.host)aplicarMundo(msg);
     else if(msg.tipo==='estado')atualizarRemoto(msg);
     else if(msg.tipo==='tiro'){
       const r=online.remotos.get(msg.de);
@@ -1386,8 +1446,24 @@ function atualizarRemoto(msg){
     cena.add(r.g);online.remotos.set(msg.de,r);
     evento('🌐 '+r.nome+' está na partida');
   }
-  r.alvoX=msg.x;r.alvoZ=msg.z;r.alvoY=msg.y||0;r.yaw=msg.yaw||0;r.hp=msg.hp;r.morto=msg.morto?1:0;r.time=msg.time;
-  r.vx=msg.vx||0;r.vz=msg.vz||0;r.agachado=msg.agachado||0;r.abates=msg.abates||0;r.mortes=msg.mortes||0;r.dano=msg.dano||0;r.torresDestruidas=msg.torresDestruidas||0;r.danoTorres=msg.danoTorres||0;
+  r.alvoX=msg.x;r.alvoZ=msg.z;r.alvoY=msg.y||0;r.y=msg.y||0;r.yaw=msg.yaw||0;r.hp=msg.hp;r.morto=msg.morto?1:0;r.time=msg.time;
+  r.vx=msg.vx||0;r.vz=msg.vz||0;r.agachadoAlvo=msg.agachado||0;r.agachado=(r.agachado||0)+((msg.agachado||0)-(r.agachado||0))*.5;r.abates=msg.abates||0;r.mortes=msg.mortes||0;r.dano=msg.dano||0;r.torresDestruidas=msg.torresDestruidas||0;r.danoTorres=msg.danoTorres||0;
+}
+function aplicarMundo(msg){
+  (msg.torres||[]).forEach((hp,i)=>{
+    const t=torres[i];if(!t)return;
+    t.hp=hp;t.g.visible=hp>0;
+    if(hp>0)t.pintarBarra();else t.barra.visible=false;
+    if(t.nucleo&&hp<=0&&!fim)iniciarFim(t);
+  });
+  const bots=unidades.filter(u=>!u.eu);
+  (msg.bots||[]).forEach((b,i)=>{
+    const u=bots[i];if(!u)return;
+    u.x=b.x;u.z=b.z;u.y=b.y;u.yaw=b.yaw;u.hp=b.hp;u.morto=b.morto?Math.max(u.morto,.1):0;
+    u.agachado=b.agachado;u.abates=b.abates;u.mortes=b.mortes;u.dano=b.dano;
+    if(u.g){u.g.visible=!b.morto;u.g.position.set(u.x,u.y,u.z);u.g.rotation.y=u.yaw+Math.PI;}
+    if(u.pintarVida)u.pintarVida();
+  });
 }
 function passoOnline(dt){
   if(!online.conectado)return;
@@ -1398,6 +1474,13 @@ function passoOnline(dt){
     fetch('https://multiverse-raiders-server.onrender.com/health',{cache:'no-store'})
       .then(()=>{online.pingMs=Math.round(performance.now()-inicio);})
       .catch(()=>{online.pingMs=null;});
+  }
+  online.ultimoMundo-=dt;
+  if(ativo&&online.host&&online.ultimoMundo<=0){
+    online.ultimoMundo=.15;
+    enviarOnline({tipo:'mundo',
+      torres:torres.map(t=>Math.max(0,Math.round(t.hp))),
+      bots:unidades.filter(u=>!u.eu).map(u=>({x:u.x,z:u.z,y:u.y||0,yaw:u.yaw,hp:Math.ceil(u.hp),morto:u.morto>0,agachado:u.agachado||0,abates:u.abates,mortes:u.mortes,dano:Math.round(u.dano||0)}))});
   }
   online.ultimoEnvio-=dt;
   if(ativo&&online.ultimoEnvio<=0){
@@ -1427,7 +1510,7 @@ function passoOnline(dt){
 })();
 const menu=$('menu');
 let telaAnterior='principal',capturando=null,partidaIniciada=false,soltou=false,arrasto=false,emContagem=false,contagem=0,ultimoNumero=0,valendoAte=0,mapaAberto=false;
-const TELAS={principal:'telaPrincipal',online:'telaOnline',modos:'telaModos',times:'telaTimes',config:'telaConfig',pausa:'telaPausa',fim:'telaFim'};
+const TELAS={principal:'telaPrincipal',tutorial:'telaTutorial',online:'telaOnline',modos:'telaModos',times:'telaTimes',config:'telaConfig',pausa:'telaPausa',fim:'telaFim'};
 function atualizarResumo(){
   if(config.modoCelular){$('resumoControles').textContent='Celular: analógico para andar, arraste o lado direito para mirar, ATIRAR segurado, AGACHAR alterna com um toque.';return;}
   $('resumoControles').textContent='Mover: '+['frente','esquerda','tras','direita'].map(a=>nomeTecla(config.teclas[a])).join(' ')+
@@ -1642,8 +1725,14 @@ $('btnEntrarSala').onclick=()=>{
   if(codigo.length<3){statusOnline('Digite o código da sala (4 letras/números).');return;}
   conectarOnline(codigo);
 };
-$('btnTimeAzulOnline').onclick=()=>{online.time=0;anunciarPresenca();};
-$('btnTimeVermelhoOnline').onclick=()=>{online.time=1;anunciarPresenca();};
+function escolherTimeOnline(time){
+  const noTime=[...online.jogadores.values()].filter(j=>j.time===time&&!j.eu).length;
+  if(online.time!==time&&noTime>=online.modo){statusOnline('Time '+(time?'Vermelho':'Azul')+' cheio ('+online.modo+' jogadores). Escolha o outro time.');return;}
+  online.time=time;anunciarPresenca();
+}
+$('btnTimeAzulOnline').onclick=()=>escolherTimeOnline(0);
+$('btnTimeVermelhoOnline').onclick=()=>escolherTimeOnline(1);
+$('btnProntoOnline').onclick=()=>{online.pronto=!online.pronto;anunciarPresenca();};
 $('btnListarSalas').onclick=()=>{
   const caixa=$('listaSalas');caixa.innerHTML='Buscando salas abertas...';
   const ws=new WebSocket(SERVIDOR_ONLINE);
@@ -1672,6 +1761,29 @@ $('btnSairSala').onclick=()=>{
 };
 $('btnModo3Online').onclick=()=>{if(online.host){online.modo=3;anunciarPresenca();}};
 $('btnModo5Online').onclick=()=>{if(online.host){online.modo=5;anunciarPresenca();}};
+function mostrarChat(nome,texto){
+  const linha='<div><b>'+nome+':</b> '+texto.replace(/</g,'&lt;')+'</div>';
+  for(const id of ['chatMensagens','chatPartidaMensagens']){const c=$(id);c.innerHTML+=linha;c.scrollTop=c.scrollHeight;}
+  if(ativo){$('chatPartida').style.display='block';}
+}
+function enviarChat(texto){
+  texto=(texto||'').trim().slice(0,140);if(!texto||!online.conectado)return;
+  enviarOnline({tipo:'chat',texto});mostrarChat(nomeOnline(),texto);
+}
+$('btnEnviarChat').onclick=()=>{enviarChat($('chatTexto').value);$('chatTexto').value='';};
+$('chatTexto').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnEnviarChat').onclick();e.stopPropagation();});
+$('chatPartidaTexto').addEventListener('keydown',e=>{
+  e.stopPropagation();
+  if(e.key==='Enter'){enviarChat($('chatPartidaTexto').value);$('chatPartidaTexto').value='';$('chatPartidaTexto').style.display='none';travar();}
+  if(e.key==='Escape'){$('chatPartidaTexto').style.display='none';travar();}
+});
+addEventListener('keydown',e=>{
+  if(e.code==='Enter'&&ativo&&online.conectado&&document.activeElement!==$('chatPartidaTexto')){
+    e.preventDefault();$('chatPartida').style.display='block';$('chatPartidaTexto').style.display='block';
+    if(document.pointerLockElement)document.exitPointerLock();
+    setTimeout(()=>$('chatPartidaTexto').focus(),30);
+  }
+});
 $('btnIniciarOnline').onclick=()=>{
   enviarOnline({tipo:'inicio',modo:online.modo});
   iniciarPartida(online.time,online.modo);
@@ -1687,10 +1799,21 @@ $('btnConfigPausa').onclick=()=>{telaAnterior='pausa';mostrarTela('config');};
 $('btnVoltarConfig').onclick=()=>mostrarTela(telaAnterior);
 $('btnContinuar').onclick=continuar;
 $('btnMenuPausa').onclick=voltarMenu;
-$('btnJogarNovamente').onclick=()=>mostrarTela('modos');
+$('btnJogarNovamente').onclick=()=>{
+  if(online.conectado){
+    if(online.host){enviarOnline({tipo:'inicio',modo:online.modo});iniciarPartida(online.time,online.modo);}
+    else{enviarChat('🔁 Bora revanche?');evento('Pedido de revanche enviado ao host');}
+    return;
+  }
+  mostrarTela('modos');
+};
 $('btnMenuFim').onclick=voltarMenu;
 $('sensibilidade').oninput=e=>{config.sensibilidade=Number(e.target.value);$('valorSensibilidade').textContent=config.sensibilidade.toFixed(2)+'x';salvarConfig();atualizarResumo();};
 $('inverterY').onchange=e=>{config.inverterY=e.target.checked;salvarConfig();};
+$('volumeSom').value=config.volume;$('valorVolume').textContent=Math.round(config.volume*100)+'%';
+$('volumeSom').oninput=e=>{config.volume=Number(e.target.value);$('valorVolume').textContent=Math.round(config.volume*100)+'%';salvarConfig();};
+$('btnTutorial').onclick=()=>mostrarTela('tutorial');
+$('btnVoltarTutorial').onclick=()=>mostrarTela('principal');
 $('btnRestaurar').onclick=()=>{
   for(const [acao,,padrao] of ACOES)config.teclas[acao]=padrao;
   config.sensibilidade=1;config.inverterY=false;capturando=null;salvarConfig();renderizarControles();atualizarResumo();
@@ -1851,9 +1974,9 @@ function passo(dt){
   if(recarga&&(recarga-=dt)<=0){recarga=0;pente=ARMAS[armaAtual].penteMax;pentes[armaAtual]=pente;}
   for(const u of unidades){
     if(u.morto){if((u.morto-=dt)<=0){nascer(u);if(u.eu){pentes.glock=20;pentes.m4=30;pente=pentes[armaAtual];recarga=0;}}}
-    else if(!u.eu)botPasso(u,dt);
+    else if(!u.eu&&!(online.conectado&&!online.host))botPasso(u,dt);
   }
-  torres.forEach(t=>torrePasso(t,dt));balasPasso(dt);
+  if(!(online.conectado&&!online.host))torres.forEach(t=>torrePasso(t,dt));balasPasso(dt);
   for(let i=tiros.length-1;i>=0;i--)if((tiros[i][1]-=dt)<=0){cena.remove(tiros[i][0]);tiros.splice(i,1);}
   if(j.morto)return;
   const querAgachar=((teclas.agachar||teclas.ctrl)||(config.modoCelular&&celular.agachado))&&!j.y;
@@ -1910,7 +2033,7 @@ function hud(){
     $('morteTexto').textContent=(j.ultimoAssassino?'Eliminado por '+j.ultimoAssassino+' • ':'')+'Renascendo em '+Math.ceil(j.morto)+'s';
   }else morte.style.display='none';
 }
-window.__multiverseRaiders={versao:'0.0.40',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline};
+window.__multiverseRaiders={versao:'0.0.41',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline};
 let antes=performance.now(),framesFps=0,tempoFps=performance.now();
 r.setAnimationLoop(t=>{
   const dt=Math.max(0,Math.min(.05,(t-antes)/1000));antes=t;
