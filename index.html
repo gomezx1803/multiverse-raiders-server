@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Multiverse Raiders — Alfa 0.0.52</title>
-<meta name="description" content="Multiverse Raiders Alfa 0.0.52: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
+<title>Multiverse Raiders — Alfa 0.0.53</title>
+<meta name="description" content="Multiverse Raiders Alfa 0.0.53: FPS MOBA 3 contra 3 com bots no navegador. Destrua torres e o núcleo inimigo em três rotas.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#111b22;color:#fff;font:15px system-ui,sans-serif;text-shadow:0 1px 3px #000}
 canvas{display:block}div{position:fixed}
@@ -79,7 +79,7 @@ body.celular .versao{display:none}
 #loja h2{margin:0;font-size:34px;letter-spacing:.08em;text-transform:uppercase}
 #loja .subLoja{color:#9fb2c3;font-weight:700;margin:4px 0 16px}
 #lojaMoedas{color:#ffd35a;font-size:22px;font-weight:1000}
-.cartoesLoja{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cartoesLoja{display:grid;grid-template-columns:1fr 1fr;gap:14px}.colunaEscudos{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}.colunaEscudos .cartaoLoja{min-height:0}
 .cartaoLoja{background:#1a242f;border:1px solid #ffffff2a;padding:18px;text-align:left;color:#fff;cursor:pointer;min-height:230px;display:flex;flex-direction:column;gap:8px}
 .cartaoLoja:hover{border-color:#ff4655;background:#222f3d}
 .cartaoLoja .tipo{color:#ff8a95;font-size:12px;font-weight:1000;letter-spacing:.14em;text-transform:uppercase}
@@ -127,7 +127,7 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
   <span id="onlineTotal" style="background:#101820d9;border:1px solid #ffffff33;border-radius:999px;padding:7px 13px;font-weight:800">🌐 -- online</span>
   <button id="btnCelularCanto" type="button" style="width:auto;padding:7px 13px;border-radius:999px;font-size:14px">📱 Celular: Desligado</button>
 </div>
-<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.52</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
+<div class="versao">MULTIVERSE RAIDERS • ALFA 0.0.53</div><div id="imunidade"></div><div id="chatPartida" style="position:fixed;left:14px;bottom:120px;z-index:20;width:min(360px,80vw);display:none">
   <div id="chatPartidaMensagens" style="max-height:120px;overflow:auto;background:#0b1118aa;border-radius:10px;padding:8px 11px;line-height:1.55;font-size:14px"></div>
   <input id="chatPartidaTexto" maxlength="140" placeholder="Enter envia • Esc fecha" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid #ffffff44;background:#0b1118;color:#fff;box-sizing:border-box;display:none">
 </div>
@@ -159,20 +159,26 @@ input[type=range]{width:min(260px,42vw);accent-color:#e0a526}input[type=checkbox
       <span class="tipo">Fuzil</span><span class="nome">M4A1</span><span class="desenho">🎯</span>
       <span class="desc">Automático. Peito 40 até 30m e 25 de longe. Cabeça 150. Spray abre ao segurar.</span><span class="preco">🪙 50</span>
     </button>
-    <button class="cartaoLoja" id="comprarEscudo50" type="button">
-      <span class="tipo">Defesa pesada</span><span class="nome">ESCUDO +50</span><span class="desenho">🛡️</span>
-      <span class="desc">50 de vida extra que absorve dano antes do HP. Some ao morrer.</span><span class="preco">🪙 50</span>
-    </button>
+    <div class="colunaEscudos">
     <button class="cartaoLoja" id="comprarEscudo" type="button">
       <span class="tipo">Defesa</span><span class="nome">ESCUDO +25</span><span class="desenho">🛡️</span>
       <span class="desc">25 de vida extra que absorve dano antes do HP. Some ao morrer.</span><span class="preco">🪙 25</span>
     </button>
+    <button class="cartaoLoja" id="comprarEscudo50" type="button">
+      <span class="tipo">Defesa pesada</span><span class="nome">ESCUDO +50</span><span class="desenho">🛡️</span>
+      <span class="desc">50 de vida extra que absorve dano antes do HP. Some ao morrer.</span><span class="preco">🪙 50</span>
+    </button>
+    <button class="cartaoLoja" id="comprarEscudo100" type="button">
+      <span class="tipo">Defesa máxima</span><span class="nome">ESCUDO +100</span><span class="desenho">🛡️</span>
+      <span class="desc">100 de vida extra que absorve dano antes do HP. Some ao morrer.</span><span class="preco">🪙 100</span>
+    </button>
+    </div>
   </div>
   <button id="btnFecharLoja" type="button">Fechar loja e jogar</button>
 </div></div>
 <div id="menu"><div class="painel">
   <section id="telaPrincipal">
-    <div class="selo">ALFA 0.0.52 • FPS MOBA 3v3 E 5v5</div>
+    <div class="selo">ALFA 0.0.53 • FPS MOBA 3v3 E 5v5</div>
     <h1 id="tituloJogo">Multiverse Raiders</h1>
     <p id="onlineTotalMenu" style="font-size:19px;font-weight:900;color:#8fe3a8;margin:4px 0 0">🌐 -- players online</p>
     <p>Derrube uma torre inimiga para abrir o núcleo e destrua-o antes que façam o mesmo com você.</p>
@@ -4457,13 +4463,18 @@ function alertar(u,quem){
     o.ultimoVisto={x:quem.x,z:quem.z};o.memoria=Math.max(o.memoria,2.2);
   }
 }
+function tempoRenascimento(){
+  if(prorrogacao)return 10;
+  const progresso=tempoJogo/tempoLimite();
+  return progresso<.4?5:progresso<.75?7:10;
+}
 function ferir(u,dano,quem,cabeca=false){
   if(u.morto||tempoJogo<u.imuneAte)return false;
   let danoRestante=dano;
   if(u.escudoVida>0){const absorvido=Math.min(u.escudoVida,danoRestante);u.escudoVida-=absorvido;danoRestante-=absorvido;}
   const danoReal=Math.min(danoRestante,Math.max(0,u.hp));if(quem&&quem!==u)quem.dano=(quem.dano||0)+danoReal;u.hp-=danoRestante;if(u.eu){flash=.5;if(portalJogador>0){portalJogador=0;evento('Portal cancelado pelo dano');}}alertar(u,quem);if(u.pintarVida)u.pintarVida();
   if(u.hp<=0){
-    u.hp=0;u.morto=5;u.mortes++;u.escudoVida=0;u.portal=0;if(quem&&quem!==u&&!quem.eu)quem.moedas=(quem.moedas||0)+15;if(!u.eu)u.moedas=(u.moedas||0)+3;if(quem&&quem.abates!==undefined)quem.abates++;if(u.eu){sequenciaAbates=0;ganharMoedas(3,'você morreu');}else if(quem&&quem.eu){celebrarAbate(u,cabeca);ganharMoedas(15,cabeca?'headshot':'abate');}
+    u.hp=0;u.morto=tempoRenascimento();u.mortes++;u.escudoVida=0;u.portal=0;if(quem&&quem!==u&&!quem.eu)quem.moedas=(quem.moedas||0)+15;if(!u.eu)u.moedas=(u.moedas||0)+3;if(quem&&quem.abates!==undefined)quem.abates++;if(u.eu){sequenciaAbates=0;ganharMoedas(3,'você morreu');}else if(quem&&quem.eu){celebrarAbate(u,cabeca);ganharMoedas(15,cabeca?'headshot':'abate');}
     if(u.eu){
       u.ultimoAssassino=quem?quem.nome:null;u.morteEm=tempoJogo;u.morteX=u.x;u.morteZ=u.z;u.morteYaw=u.yaw;u.pitch=.32;
       if(u.g){u.g.visible=true;u.g.position.set(u.x,0,u.z);u.g.rotation.set(0,u.yaw+Math.PI,0);}
@@ -5304,8 +5315,12 @@ function comprar(item){
       moedas-=50;temM4=true;evento('M4A1 comprada!');
     }
     trocar(false,'m4');somAce();
+  }else if(item==='escudo100'){
+    if(j.escudoVida>=100){evento('Seu escudo já está no máximo');return;}
+    if(moedas<100){evento('Faltam '+(100-moedas)+' moedas para o escudo +100');return;}
+    moedas-=100;j.escudoVida=100;evento('Escudo +100 equipado');somAce();
   }else if(item==='escudo50'){
-    if(j.escudoVida>=50){evento('Seu escudo já está no máximo');return;}
+    if(j.escudoVida>=50){evento('Você já tem escudo +50; o +100 deixa no máximo');return;}
     if(moedas<50){evento('Faltam '+(50-moedas)+' moedas para o escudo +50');return;}
     moedas-=50;j.escudoVida=50;evento('Escudo +50 equipado');somAce();
   }else if(item==='escudo'){
@@ -5319,6 +5334,7 @@ $('comprarGlock').onclick=()=>comprar('glock');
 $('comprarM4').onclick=()=>comprar('m4');
 $('comprarEscudo').onclick=()=>comprar('escudo');
 $('comprarEscudo50').onclick=()=>comprar('escudo50');
+$('comprarEscudo100').onclick=()=>comprar('escudo100');
 $('btnFecharLoja').onclick=fecharLoja;
 function desenharMapaGrande(){
   const canvas=$('mapaGrande'),c=canvas.getContext('2d');
@@ -5792,7 +5808,7 @@ function hud(){
     $('morteTexto').textContent=(j.ultimoAssassino?'Eliminado por '+j.ultimoAssassino+' • ':'')+'Renascendo em '+Math.ceil(j.morto)+'s';
   }else morte.style.display='none';
 }
-window.__multiverseRaiders={versao:'0.0.52',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline,tempoLimite,tempoProrrogacao,vencedorTempo,placarTempo,checarRelogio,get tempoJogo(){return tempoJogo},set tempoJogo(v){tempoJogo=v},get prorrogacao(){return prorrogacao}};
+window.__multiverseRaiders={versao:'0.0.53',get unidades(){return unidades},todosBots,get torres(){return torres},ferir,danoTorre,celebrarAbate,celular,config,atualizarModoCelular,get sequenciaAbates(){return sequenciaAbates},ve,danoPorDistancia,dispararBala,balas,balasPasso,get modo(){return modoAtual},get mapaAberto(){return mapaAberto},get recuoPendente(){return recuoPendente},get pente(){return pente},alternarMapa,ativarTelaCheia,desenharMapaGrande,get mapa(){return MAPA},construirMapa,chao,celula,camera:cam,passo,botPasso,objetivoBot,escolherAlvo,prepararPartida,iniciarPartida,atualizarContagem,mostrarTela,naAreaCura,config,jogador:j,get ativo(){return ativo},set ativo(v){ativo=v},get emContagem(){return emContagem},get contagem(){return contagem},comprar,abrirLoja,fecharLoja,montarTabela,atualizarFim,get moedas(){return moedas},set moedas(v){moedas=v},get escudoVida(){return j.escudoVida},get armaAtual(){return armaAtual},get temM4(){return temM4},get lojaAberta(){return lojaAberta},get fimSequencia(){return fimSequencia},danoArma,comprarBot,hud,get portalJogador(){return portalJogador},set portalJogador(v){portalJogador=v},online,conectarOnline,tempoLimite,tempoProrrogacao,vencedorTempo,placarTempo,checarRelogio,get tempoJogo(){return tempoJogo},set tempoJogo(v){tempoJogo=v},get prorrogacao(){return prorrogacao}};
 let antes=performance.now(),framesFps=0,tempoFps=performance.now();
 let ultimoHud=0;
 r.setAnimationLoop(t=>{
